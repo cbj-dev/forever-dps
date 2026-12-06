@@ -24,7 +24,15 @@
   header .meta { color: var(--ink3); font-size: 12.5px; margin-top: 6px; }
   header .meta b { color: var(--ink2); font-weight: 600; }
 
-  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 22px 0 14px; }
+  .tabs { display: flex; gap: 4px; margin: 22px 0 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink2); font: inherit; font-size: 15px;
+                 padding: 9px 14px 8px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .scenario { color: var(--ink3); font-size: 12.5px; margin-top: 8px; }
+  .badge { font-size: 11px; margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink3); white-space: nowrap; }
+  .badge.odd { border-color: #5a4a25; color: #e3b35b; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 14px 0 14px; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg button { background: transparent; color: var(--ink2); border: 0; padding: 7px 12px; font: inherit; cursor: pointer; }
   .seg button + button { border-left: 1px solid var(--line); }
@@ -93,10 +101,13 @@
 <div class="wrap">
   <header>
     <h1>WoW Forever DPS 비교</h1>
-    <div class="sub">wowsims 사이트의 기본 프리셋을 그대로 · 같은 보스 · 직업·전문화별 순위</div>
+    <div class="sub">wowsims 사이트의 기본 프리셋을 그대로 · 같은 조건 · 직업·전문화별 순위 (단일 · 광역)</div>
     <div class="meta" id="meta">불러오는 중…</div>
     <div class="warn" id="warn"></div>
   </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="대상 수"></nav>
+  <div class="scenario" id="scenario"></div>
 
   <div class="controls">
     <div class="seg" role="group" aria-label="보기">
@@ -114,7 +125,10 @@
     <h3>어떻게 계산했나</h3>
     <ul>
       <li><a href="https://www.wowsims.com/forever/" target="_blank" rel="noopener">wowsims Forever</a> 각 특성 페이지의 <b>Preset Configurations</b>(장비·특성·딜 순서·소모품·버프)를 그대로 가져와, 같은 엔진(wowsimcli)으로 <b id="iter">-</b>회씩 돌린 평균입니다.</li>
-      <li>보스 1마리 · 약 3분(±5초) 전투 · 레벨 63 보스. 버프·디버프는 각 특성 페이지의 기본값을 따릅니다.</li>
+      <li>단일 = 보스 1마리 · 약 3분(±5초) 전투 · 레벨 63 보스. 버프·디버프는 각 특성 페이지의 기본값을 따릅니다.</li>
+      <li>3·5·10마리 = 사이트에 광역 전투 프리셋이 없어서, 같은 보스를 여러 마리로 늘려 돌렸습니다(모두 보스급 체력 · 전투 끝까지 살아 있음 = 쫄이 금방 죽는 실제 던전보다 광역기에 유리). DPS 는 모든 대상에 넣은 딜의 합입니다.</li>
+      <li><span class="badge">광역기 안 씀</span> = 그 프리셋의 사이트 기본 딜 순서에 광역기가 없어 대상이 늘어도 딜이 거의 그대로인 경우(단일 대비 1.03배 미만). 직업이 약하다는 뜻이 아니라 사이트 딜 순서의 한계입니다.</li>
+      <li><span class="badge odd">이상값</span> = 대상이 늘었는데 딜이 오히려 준 경우 — 사이트 딜 순서 쪽 문제로 보이며, 숫자는 손대지 않고 그대로 둡니다.</li>
       <li>「전문화」는 프리셋 이름이 아니라 특성 점수가 가장 많이 들어간 나무로 정했습니다(예: 31점이 잠행 = 잠행).</li>
       <li>▲▼ 는 바로 전 갱신 판과의 차이입니다 — 사이트의 핫픽스·모델 수정이 어디에 얼마나 반영됐는지 볼 수 있습니다.</li>
       <li>사람 손·지연·이동·파티 구성은 반영되지 않습니다. 「이 직업이 무조건 세다」가 아니라 <b>같은 조건의 이론치 비교</b>로 봐 주세요.</li>
@@ -160,22 +174,24 @@ const kst = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seo
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let DATA = null;
-const state = { view: 'best', off: new Set() };
+const state = { view: 'best', off: new Set(), t: 1 };
 try {
   const q = new URLSearchParams(location.search);
   if (q.get('view') === 'all') state.view = 'all';
+  if (+q.get('t') > 0) state.t = +q.get('t');
   (q.get('hide') || '').split(',').filter(Boolean).forEach((c) => state.off.add(c));
 } catch {}
 
 function syncUrl() {
   const q = new URLSearchParams();
+  if (state.t !== 1) q.set('t', state.t);
   if (state.view === 'all') q.set('view', 'all');
   if (state.off.size) q.set('hide', [...state.off].join(','));
   history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
 }
 
 function visibleRows() {
-  let rows = DATA.rows.filter((r) => !state.off.has(r.cls));
+  let rows = DATA.rows.filter((r) => (r.targets || 1) === state.t && !state.off.has(r.cls));
   if (state.view === 'best') {
     const best = new Map();
     for (const r of rows) {
@@ -187,6 +203,23 @@ function visibleRows() {
   return rows.sort((a, b) => b.dps - a.dps);
 }
 
+function badge(r) {
+  if (r.ratio == null) return '';
+  if (r.ratio < 1) return '<span class="badge odd" title="대상이 늘었는데 딜이 줄었습니다">이상값</span>';
+  if (r.ratio < 1.03) return '<span class="badge" title="사이트 기본 딜 순서에 광역기가 없습니다">광역기 안 씀</span>';
+  return '';
+}
+const T_NAME = (t) => t === 1 ? '단일 대상' : `${t}마리`;
+function renderTabs() {
+  const sets = DATA.targetSets || [1];
+  if (!sets.includes(state.t)) state.t = sets[0];
+  document.getElementById('tabs').innerHTML = sets.map((t) =>
+    `<button type="button" role="tab" data-t="${t}" aria-selected="${t === state.t}">${T_NAME(t)}</button>`).join('');
+  const it = (state.t === 1 ? DATA.iterations : DATA.iterationsAoe || DATA.iterations).toLocaleString('ko-KR');
+  document.getElementById('scenario').textContent = state.t === 1
+    ? `보스 1마리 · 3분 · ${it}회 평균`
+    : `보스급 대상 ${state.t}마리(전투 끝까지 생존) · 3분 · 모든 대상 딜의 합 · ${it}회 평균`;
+}
 function niceMax(v) {
   const step = v > 1500 ? 250 : 200;
   return Math.ceil(v / step) * step;
@@ -218,7 +251,7 @@ function render() {
     return `<div class="row" data-i="${DATA.rows.indexOf(r)}" data-rank="${i + 1}">
       <span class="rank">${i + 1}</span>
       <span class="icons"><img src="${ICON(c.icon)}" alt="${esc(r.clsKo)}" loading="lazy"><img class="spec" src="${ICON(specIcon)}" alt="${esc(r.treeKo)}" loading="lazy"></span>
-      <span class="name"><b>${name}</b>${state.view === 'all' || true ? `<span class="pre">${esc(r.presetLabel)}</span>` : ''}${r.stale ? '<span class="stale">옛 값</span>' : ''}</span>
+      <span class="name"><b>${name}</b>${state.view === 'all' || true ? `<span class="pre">${esc(r.presetLabel)}</span>` : ''}${badge(r)}${r.stale ? '<span class="stale">옛 값</span>' : ''}</span>
       <span class="bar plot">${gridLines}<span class="fill" style="width:${w}%;background:${c.color}"></span><span class="val" style="left:${w}%">${fmt(r.dps)}</span></span>
       ${delta}
     </div>`;
@@ -246,6 +279,8 @@ function showTip(row, x, y) {
     <dl>
       <dt>DPS</dt><dd>${fmt(r.dps)} <span style="color:var(--ink3)">(±${fmt(r.err)} · 95%)</span></dd>
       <dt>1위 대비</dt><dd>${fmt(pct)}%</dd>
+      ${r.ratio != null ? `<dt>단일 대비</dt><dd>×${r.ratio.toFixed(2)}</dd>` : ''}
+      <dt>대상</dt><dd>${T_NAME(r.targets || 1)}</dd>
       <dt>지난 판</dt><dd>${prev}</dd>
       <dt>특성 점수</dt><dd>${esc(r.points)}</dd>
       <dt>종족</dt><dd>${esc(r.race)}</dd>
@@ -279,6 +314,10 @@ chartEl.addEventListener('click', (e) => {
   window.open(`https://www.wowsims.com/forever/${r.page}/`, '_blank', 'noopener');
 });
 
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.t = +b.dataset.t; syncUrl(); renderTabs(); render();
+});
 document.querySelector('.seg').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   state.view = b.dataset.view; syncUrl(); renderChips(); render();
@@ -299,8 +338,8 @@ fetch('data/latest.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) 
   document.getElementById('meta').innerHTML =
     `마지막 변경 <b>${kst(d.changedAt)}</b> (한국 시각)` +
     (d.prevChangedAt ? ` · 지난 판 ${kst(d.prevChangedAt)}` : '') +
-    ` · wowsims <b>${esc(d.cliVersion)}</b> · ${d.iterations.toLocaleString('ko-KR')}회 평균`;
-  document.getElementById('iter').textContent = d.iterations.toLocaleString('ko-KR');
+    ` · wowsims <b>${esc(d.cliVersion)}</b>`;
+  document.getElementById('iter').textContent = `단일 ${d.iterations.toLocaleString('ko-KR')}회 · 여러 마리 ${(d.iterationsAoe || d.iterations).toLocaleString('ko-KR')}`;
   const fails = d.failed || [];
   if (fails.length) {
     const w = document.getElementById('warn');
@@ -311,7 +350,7 @@ fetch('data/latest.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) 
   document.getElementById('hist').innerHTML = hist.length
     ? hist.slice(0, 12).map((f) => `<a href="data/history/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace('.json', ''))}</a>`).join(' · ')
     : '아직 없음(첫 판)';
-  renderChips(); render();
+  renderTabs(); renderChips(); render();
 }).catch((e) => {
   document.getElementById('meta').textContent = '자료를 불러오지 못했습니다: ' + e.message;
 });

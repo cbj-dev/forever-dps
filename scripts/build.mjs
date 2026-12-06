@@ -36,7 +36,8 @@ const now = new Date();
 const rows = raw.rows.map((r) => {
   const t = treeOf(r.cls, r.talents);
   const spec = SPECS.find((s) => s.path === r.spec) || {};
-  const id = `${r.spec}::${r.group}::${r.preset}`;
+  const id = `${r.spec}::${r.group}::${r.preset}::${r.targets}`;
+  const base = raw.rows.find((x) => x.spec === r.spec && x.group === r.group && x.preset === r.preset && x.targets === 1);
   return {
     id, page: r.spec, cls: r.cls, clsKo: CLASS_KO[r.cls] || r.cls, pageNote: spec.note || '',
     tree: TREE_KEYS[r.cls]?.[t.idx] || '', treeKo: TREES[r.cls]?.[t.idx] || '', points: t.points.join('/'),
@@ -44,6 +45,8 @@ const rows = raw.rows.map((r) => {
     // 무리 이름이 프리셋 이름 앞에 이미 있으면(Fire · Fire, Arcane · Arcane Fire) 무리 이름은 뺀다
     presetLabel: (r.preset === 'Default' ? [r.group, '기본'] : r.preset.toLowerCase().startsWith((r.group || '').toLowerCase()) ? [r.preset] : [r.group, r.preset]).filter(Boolean).join(' · '), race: r.race, talents: r.talents,
     dps: r.dps, sd: r.sd, err: r.err, duration: r.duration, targets: r.targets,
+    // 단일 대비 배율 — 1.03 아래 = 사이트 기본 딜 순서가 광역기를 안 쓴다 · 1 아래 = 대상이 늘었는데 딜이 준다(이상값)
+    ratio: r.targets > 1 && base ? Math.round((r.dps / base.dps) * 100) / 100 : null,
   };
 });
 
@@ -80,6 +83,8 @@ const out = {
   prevChangedAt: prev?.changedAt || null,
   cliVersion: raw.cliVersion,
   iterations: raw.iterations,
+  iterationsAoe: raw.iterationsAoe || raw.iterations,
+  targetSets: raw.targetSets || [1],
   failed: raw.failed,
   history,
   rows,
