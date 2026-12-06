@@ -1,0 +1,59 @@
+name: update
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # 하루 4번(UTC 00:17·06:17·12:17·18:17 = 한국 09:17·15:17·21:17·03:17)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: latest wowsimcli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/cli
+          gh release download -R wowsims/forever -p 'wowsimcli_linux_amd64.zip' -p 'checksums.txt' -D work/cli --clobber
+          cd work/cli && grep ' wowsimcli_linux_amd64.zip$' checksums.txt | sha256sum -c - && unzip -o -q wowsimcli_linux_amd64.zip && chmod +x wowsimcli && ./wowsimcli version
+
+      - name: export presets from wowsims site
+        run: node scripts/export.mjs work/requests
+
+      - name: simulate
+        run: node scripts/run.mjs work/requests work/cli/wowsimcli work/raw.json
+
+      - name: build data
+        run: node scripts/build.mjs work/raw.json docs/data
+
+      - name: commit if changed
+        run: |
+          if [ -n "$(git status --porcelain docs/data)" ]; then
+            git config user.name "forever-dps bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/data
+            git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ) · $(work/cli/wowsimcli version)"
+            git push
+          else
+            echo "no change"
+          fi

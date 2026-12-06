@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever DPS 비교</title>
+<meta name="description" content="wowsims Forever 기본 프리셋으로 직업·전문화별 DPS 를 같은 조건에서 비교 — 판이 바뀌면 자동 갱신">
+<meta property="og:title" content="WoW Forever DPS 비교">
+<meta property="og:description" content="직업·전문화별 DPS 순위 (wowsims Forever 기본 프리셋 · 자동 갱신)">
+<style>
+  :root {
+    --bg: #0e1014; --panel: #161920; --line: #262a33; --track: #1c2028;
+    --ink: #e8e9ec; --ink2: #a3a8b3; --ink3: #6f7582;
+    --up: #6cc08b; --down: #e0787a; --accent: #d6b46a;
+    --row: 34px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; }
+  header h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.3px; }
+  header .sub { color: var(--ink2); }
+  header .meta { color: var(--ink3); font-size: 12.5px; margin-top: 6px; }
+  header .meta b { color: var(--ink2); font-weight: 600; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 22px 0 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--ink2); border: 0; padding: 7px 12px; font: inherit; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: #232835; color: var(--ink); }
+  .classes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 1px solid var(--line); border-radius: 999px;
+           background: transparent; color: var(--ink2); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .cchip img { width: 20px; height: 20px; border-radius: 50%; }
+  .cchip[aria-pressed="false"] { opacity: .38; }
+  .cchip:hover { border-color: #3a404c; }
+  .cchip .sw { width: 8px; height: 8px; border-radius: 2px; }
+  .reset { background: none; border: 0; color: var(--ink3); font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px; }
+  .reset:hover { color: var(--ink2); }
+
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; }
+  .row { display: grid; grid-template-columns: 26px 50px minmax(150px, 230px) 1fr 64px; align-items: center; gap: 8px;
+         height: var(--row); border-radius: 6px; padding: 0 6px; cursor: default; }
+  .row:hover, .row.on { background: #1d212b; }
+  .rank { color: var(--ink3); font-variant-numeric: tabular-nums; text-align: right; font-size: 12.5px; }
+  .icons { display: flex; gap: 3px; }
+  .icons img { width: 22px; height: 22px; border-radius: 4px; display: block; }
+  .icons img.spec { outline: 1px solid #00000066; }
+  .name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name b { font-weight: 600; }
+  .name .pre { color: var(--ink3); font-size: 12.5px; margin-left: 6px; }
+  .name .stale { color: #e3b35b; font-size: 11.5px; margin-left: 6px; }
+  .bar { position: relative; height: 16px; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bar .val { position: absolute; top: 50%; transform: translateY(-50%); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; padding-left: 8px; white-space: nowrap; }
+  .delta { font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--ink3); }
+  .delta.up { color: var(--up); } .delta.down { color: var(--down); }
+  .axis { display: grid; grid-template-columns: 26px 50px minmax(150px, 230px) 1fr 64px; gap: 8px; padding: 0 6px; margin-top: 4px; }
+  .axis .ticks { position: relative; height: 16px; color: var(--ink3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .axis .ticks span { position: absolute; transform: translateX(-50%); }
+  .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff0d; pointer-events: none; }
+  .plot { position: relative; }
+
+  .tip { position: fixed; z-index: 10; pointer-events: none; background: #0b0d11f2; border: 1px solid #333a46; border-radius: 8px; padding: 10px 12px;
+         font-size: 12.5px; color: var(--ink2); min-width: 220px; max-width: 320px; box-shadow: 0 8px 24px #0008; display: none; }
+  .tip h4 { margin: 0 0 6px; color: var(--ink); font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+  .tip h4 .sw { width: 10px; height: 10px; border-radius: 2px; }
+  .tip dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+  .tip dt { color: var(--ink3); } .tip dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tip .hint { margin-top: 6px; color: var(--ink3); font-size: 11.5px; }
+
+  .notes { margin-top: 26px; color: var(--ink2); font-size: 13px; }
+  .notes h3 { font-size: 14px; color: var(--ink); margin: 18px 0 6px; }
+  .notes ul { margin: 0; padding-left: 18px; } .notes li { margin: 3px 0; }
+  .notes code { background: #1d212b; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .warn { margin: 12px 0 0; padding: 8px 12px; border: 1px solid #5a4a25; background: #2a2414; color: #e7cf95; border-radius: 8px; font-size: 13px; display: none; }
+  footer { margin-top: 30px; color: var(--ink3); font-size: 12px; }
+
+  @media (max-width: 680px) {
+    .wrap { padding: 18px 12px 40px; }
+    .row { grid-template-columns: 20px 48px 1fr 52px; grid-template-rows: auto 18px; height: auto; padding: 6px 4px; row-gap: 3px; }
+    .row .rank { grid-column: 1; grid-row: 1 / 3; }
+    .row .icons { grid-column: 2; grid-row: 1 / 3; }
+    .row .name { grid-column: 3 / 5; grid-row: 1; }
+    .row .bar { grid-column: 3; grid-row: 2; }
+    .row .delta { grid-column: 4; grid-row: 2; }
+    .axis, .row .grid { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WoW Forever DPS 비교</h1>
+    <div class="sub">wowsims 사이트의 기본 프리셋을 그대로 · 같은 보스 · 직업·전문화별 순위</div>
+    <div class="meta" id="meta">불러오는 중…</div>
+    <div class="warn" id="warn"></div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="보기">
+      <button type="button" data-view="best" aria-pressed="true">전문화별 최고</button>
+      <button type="button" data-view="all" aria-pressed="false">프리셋 전부</button>
+    </div>
+    <div class="classes" id="classes"></div>
+    <button type="button" class="reset" id="reset" hidden>전체 보기</button>
+  </div>
+
+  <div class="chart" id="chart" aria-live="polite"></div>
+  <div class="tip" id="tip" role="tooltip"></div>
+
+  <section class="notes">
+    <h3>어떻게 계산했나</h3>
+    <ul>
+      <li><a href="https://www.wowsims.com/forever/" target="_blank" rel="noopener">wowsims Forever</a> 각 특성 페이지의 <b>Preset Configurations</b>(장비·특성·딜 순서·소모품·버프)를 그대로 가져와, 같은 엔진(wowsimcli)으로 <b id="iter">-</b>회씩 돌린 평균입니다.</li>
+      <li>보스 1마리 · 약 3분(±5초) 전투 · 레벨 63 보스. 버프·디버프는 각 특성 페이지의 기본값을 따릅니다.</li>
+      <li>「전문화」는 프리셋 이름이 아니라 특성 점수가 가장 많이 들어간 나무로 정했습니다(예: 31점이 잠행 = 잠행).</li>
+      <li>▲▼ 는 바로 전 갱신 판과의 차이입니다 — 사이트의 핫픽스·모델 수정이 어디에 얼마나 반영됐는지 볼 수 있습니다.</li>
+      <li>사람 손·지연·이동·파티 구성은 반영되지 않습니다. 「이 직업이 무조건 세다」가 아니라 <b>같은 조건의 이론치 비교</b>로 봐 주세요.</li>
+    </ul>
+    <h3>갱신</h3>
+    <ul>
+      <li>하루 4번 자동으로 사이트를 다시 읽어 계산합니다. 숫자가 바뀐 때만 새 판이 올라갑니다.</li>
+      <li>지난 판: <span id="hist">-</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    자료 출처 = <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">wowsims/forever</a>(MIT) · 아이콘 = Wowhead · 이 페이지는 wowsims 팀과 무관한 개인 정리판입니다.
+  </footer>
+</div>
+
+<script>
+const CLASS = {
+  Warrior: { color: '#C69B6D', icon: 'classicon_warrior' },
+  Rogue:   { color: '#FFF468', icon: 'classicon_rogue' },
+  Hunter:  { color: '#AAD372', icon: 'classicon_hunter' },
+  Mage:    { color: '#3FC7EB', icon: 'classicon_mage' },
+  Warlock: { color: '#8788EE', icon: 'classicon_warlock' },
+  Priest:  { color: '#F0F0F0', icon: 'classicon_priest' },
+  Druid:   { color: '#FF7C0A', icon: 'classicon_druid' },
+  Paladin: { color: '#F48CBA', icon: 'classicon_paladin' },
+  Shaman:  { color: '#2E8CFF', icon: 'classicon_shaman' },
+};
+const SPEC_ICON = {
+  'Warrior/arms': 'ability_warrior_savageblow', 'Warrior/fury': 'ability_warrior_innerrage', 'Warrior/prot': 'ability_warrior_defensivestance',
+  'Rogue/assassination': 'ability_rogue_eviscerate', 'Rogue/combat': 'ability_backstab', 'Rogue/subtlety': 'ability_stealth',
+  'Hunter/bm': 'ability_hunter_beasttaming', 'Hunter/mm': 'ability_marksmanship', 'Hunter/sv': 'ability_hunter_swiftstrike',
+  'Mage/arcane': 'spell_holy_magicalsentry', 'Mage/fire': 'spell_fire_firebolt02', 'Mage/frost': 'spell_frost_frostbolt02',
+  'Warlock/affliction': 'spell_shadow_deathcoil', 'Warlock/demonology': 'spell_shadow_metamorphosis', 'Warlock/destruction': 'spell_shadow_rainoffire',
+  'Priest/discipline': 'spell_holy_wordfortitude', 'Priest/holy': 'spell_holy_holybolt', 'Priest/shadow': 'spell_shadow_shadowwordpain',
+  'Druid/balance': 'spell_nature_starfall', 'Druid/feral': 'ability_druid_catform', 'Druid/resto': 'spell_nature_healingtouch',
+  'Paladin/holy': 'spell_holy_holybolt', 'Paladin/prot': 'spell_holy_devotionaura', 'Paladin/ret': 'spell_holy_auraoflight',
+  'Shaman/elemental': 'spell_nature_lightning', 'Shaman/enhancement': 'spell_nature_lightningshield', 'Shaman/resto': 'spell_nature_magicimmunity',
+};
+const ICON = (n) => `https://wow.zamimg.com/images/wow/icons/medium/${n}.jpg`;
+const fmt = (n, d = 1) => n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const kst = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let DATA = null;
+const state = { view: 'best', off: new Set() };
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get('view') === 'all') state.view = 'all';
+  (q.get('hide') || '').split(',').filter(Boolean).forEach((c) => state.off.add(c));
+} catch {}
+
+function syncUrl() {
+  const q = new URLSearchParams();
+  if (state.view === 'all') q.set('view', 'all');
+  if (state.off.size) q.set('hide', [...state.off].join(','));
+  history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+}
+
+function visibleRows() {
+  let rows = DATA.rows.filter((r) => !state.off.has(r.cls));
+  if (state.view === 'best') {
+    const best = new Map();
+    for (const r of rows) {
+      const k = `${r.cls}/${r.tree}`;
+      if (!best.has(k) || best.get(k).dps < r.dps) best.set(k, r);
+    }
+    rows = [...best.values()];
+  }
+  return rows.sort((a, b) => b.dps - a.dps);
+}
+
+function niceMax(v) {
+  const step = v > 1500 ? 250 : 200;
+  return Math.ceil(v / step) * step;
+}
+
+function render() {
+  const rows = visibleRows();
+  const chart = document.getElementById('chart');
+  if (!rows.length) { chart.innerHTML = '<div style="padding:20px;color:var(--ink3)">고른 직업이 없습니다.</div>'; return; }
+  const top = rows[0].dps;
+  const max = niceMax(top);
+  const step = max > 1500 ? 250 : 200;
+  const ticks = []; for (let t = 0; t <= max; t += step) ticks.push(t);
+  const gridLines = ticks.map((t) => `<div class="grid" style="left:${(t / max) * 100}%"></div>`).join('');
+
+  chart.innerHTML = rows.map((r, i) => {
+    const c = CLASS[r.cls] || { color: '#888', icon: 'inv_misc_questionmark' };
+    const specIcon = SPEC_ICON[`${r.cls}/${r.tree}`] || c.icon;
+    const w = (r.dps / max) * 100;
+    let delta = '';
+    if (r.prevDps != null) {
+      const d = r.dps - r.prevDps;
+      if (Math.abs(d) >= 0.05) delta = `<span class="delta ${d > 0 ? 'up' : 'down'}" title="지난 판 대비">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}</span>`;
+      else delta = `<span class="delta" title="지난 판과 같음">—</span>`;
+    } else if (DATA.prevChangedAt && !r.stale) {
+      delta = `<span class="delta" title="새로 생긴 프리셋">새</span>`;
+    } else delta = '<span class="delta"></span>';
+    const name = `${esc(r.treeKo)} ${esc(r.clsKo)}${r.pageNote ? `(${esc(r.pageNote)})` : ''}`;
+    return `<div class="row" data-i="${DATA.rows.indexOf(r)}" data-rank="${i + 1}">
+      <span class="rank">${i + 1}</span>
+      <span class="icons"><img src="${ICON(c.icon)}" alt="${esc(r.clsKo)}" loading="lazy"><img class="spec" src="${ICON(specIcon)}" alt="${esc(r.treeKo)}" loading="lazy"></span>
+      <span class="name"><b>${name}</b>${state.view === 'all' || true ? `<span class="pre">${esc(r.presetLabel)}</span>` : ''}${r.stale ? '<span class="stale">옛 값</span>' : ''}</span>
+      <span class="bar plot">${gridLines}<span class="fill" style="width:${w}%;background:${c.color}"></span><span class="val" style="left:${w}%">${fmt(r.dps)}</span></span>
+      ${delta}
+    </div>`;
+  }).join('') + `<div class="axis"><span></span><span></span><span></span><span class="ticks">${ticks.map((t) => `<span style="left:${(t / max) * 100}%">${t.toLocaleString('ko-KR')}</span>`).join('')}</span><span></span></div>`;
+}
+
+function renderChips() {
+  const order = Object.keys(CLASS).filter((k) => DATA.rows.some((r) => r.cls === k));
+  const ko = Object.fromEntries(DATA.rows.map((r) => [r.cls, r.clsKo]));
+  document.getElementById('classes').innerHTML = order.map((k) =>
+    `<button type="button" class="cchip" data-cls="${k}" aria-pressed="${!state.off.has(k)}"><img src="${ICON(CLASS[k].icon)}" alt="">${esc(ko[k])}</button>`).join('');
+  document.getElementById('reset').hidden = !state.off.size;
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+}
+
+// 마우스 올림 / 누름 = 자세히
+const tip = document.getElementById('tip');
+function showTip(row, x, y) {
+  const r = DATA.rows[+row.dataset.i];
+  const c = CLASS[r.cls] || { color: '#888' };
+  const rows = visibleRows();
+  const pct = (r.dps / rows[0].dps) * 100;
+  const prev = r.prevDps != null ? `${fmt(r.prevDps)} → ${fmt(r.dps)} (${r.dps - r.prevDps >= 0 ? '+' : ''}${fmt(r.dps - r.prevDps)})` : '—';
+  tip.innerHTML = `<h4><span class="sw" style="background:${c.color}"></span>${esc(r.treeKo)} ${esc(r.clsKo)} · ${esc(r.presetLabel)}</h4>
+    <dl>
+      <dt>DPS</dt><dd>${fmt(r.dps)} <span style="color:var(--ink3)">(±${fmt(r.err)} · 95%)</span></dd>
+      <dt>1위 대비</dt><dd>${fmt(pct)}%</dd>
+      <dt>지난 판</dt><dd>${prev}</dd>
+      <dt>특성 점수</dt><dd>${esc(r.points)}</dd>
+      <dt>종족</dt><dd>${esc(r.race)}</dd>
+      <dt>한 판 편차</dt><dd>±${fmt(r.sd)}</dd>
+    </dl>
+    ${r.stale ? '<div class="hint" style="color:#e3b35b">이번 갱신에서 이 특성 페이지를 못 읽어 지난 값을 보여 줍니다.</div>' : ''}
+    <div class="hint">누르면 wowsims 의 이 특성 페이지가 열립니다.</div>`;
+  tip.style.display = 'block';
+  const W = tip.offsetWidth, H = tip.offsetHeight;
+  tip.style.left = Math.min(x + 14, innerWidth - W - 8) + 'px';
+  tip.style.top = (y + H + 18 > innerHeight ? y - H - 10 : y + 14) + 'px';
+}
+const chartEl = document.getElementById('chart');
+chartEl.addEventListener('mousemove', (e) => {
+  const row = e.target.closest('.row');
+  chartEl.querySelectorAll('.row.on').forEach((x) => x !== row && x.classList.remove('on'));
+  if (!row) { tip.style.display = 'none'; return; }
+  row.classList.add('on');
+  showTip(row, e.clientX, e.clientY);
+});
+chartEl.addEventListener('mouseleave', () => { tip.style.display = 'none'; chartEl.querySelectorAll('.row.on').forEach((x) => x.classList.remove('on')); });
+chartEl.addEventListener('click', (e) => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const r = DATA.rows[+row.dataset.i];
+  if (matchMedia('(hover: none)').matches && !row.classList.contains('on')) {
+    chartEl.querySelectorAll('.row.on').forEach((x) => x.classList.remove('on'));
+    row.classList.add('on');
+    const b = row.getBoundingClientRect(); showTip(row, b.left + 20, b.bottom);
+    return; // 휴대폰 = 첫 누름은 자세히, 두 번째에 열기
+  }
+  window.open(`https://www.wowsims.com/forever/${r.page}/`, '_blank', 'noopener');
+});
+
+document.querySelector('.seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.view = b.dataset.view; syncUrl(); renderChips(); render();
+});
+document.getElementById('classes').addEventListener('click', (e) => {
+  const b = e.target.closest('.cchip'); if (!b) return;
+  const k = b.dataset.cls;
+  if (e.shiftKey || e.ctrlKey || e.metaKey) { // 이 직업만
+    const all = [...new Set(DATA.rows.map((r) => r.cls))];
+    state.off = new Set(all.filter((x) => x !== k));
+  } else state.off.has(k) ? state.off.delete(k) : state.off.add(k);
+  syncUrl(); renderChips(); render();
+});
+document.getElementById('reset').addEventListener('click', () => { state.off.clear(); syncUrl(); renderChips(); render(); });
+
+fetch('data/latest.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+  DATA = d;
+  document.getElementById('meta').innerHTML =
+    `마지막 변경 <b>${kst(d.changedAt)}</b> (한국 시각)` +
+    (d.prevChangedAt ? ` · 지난 판 ${kst(d.prevChangedAt)}` : '') +
+    ` · wowsims <b>${esc(d.cliVersion)}</b> · ${d.iterations.toLocaleString('ko-KR')}회 평균`;
+  document.getElementById('iter').textContent = d.iterations.toLocaleString('ko-KR');
+  const fails = d.failed || [];
+  if (fails.length) {
+    const w = document.getElementById('warn');
+    w.style.display = 'block';
+    w.textContent = `이번 갱신에서 못 읽은 곳 ${fails.length}개: ${fails.map((f) => f.spec + (f.preset ? ' ' + f.preset : '')).join(', ')} — 지난 값을 「옛 값」으로 표시했습니다.`;
+  }
+  const hist = d.history || [];
+  document.getElementById('hist').innerHTML = hist.length
+    ? hist.slice(0, 12).map((f) => `<a href="data/history/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace('.json', ''))}</a>`).join(' · ')
+    : '아직 없음(첫 판)';
+  renderChips(); render();
+}).catch((e) => {
+  document.getElementById('meta').textContent = '자료를 불러오지 못했습니다: ' + e.message;
+});
+</script>
+</body>
+</html>

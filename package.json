@@ -1,0 +1,11 @@
+{
+  "name": "forever-dps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "node scripts/export.mjs work/requests",
+    "sim": "node scripts/run.mjs work/requests work/cli/wowsimcli work/raw.json",
+    "build": "node scripts/build.mjs work/raw.json docs/data"
+  },
+  "devDependencies": { "playwright": "1.65.2" }
+}

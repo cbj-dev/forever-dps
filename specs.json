@@ -1,0 +1,13 @@
+[
+ {"path":"warrior/dps"},
+ {"path":"rogue/dps"},
+ {"path":"hunter/dps"},
+ {"path":"mage/dps"},
+ {"path":"warlock/dps"},
+ {"path":"priest/dps"},
+ {"path":"druid/balance"},
+ {"path":"druid/feralcat","note":"표범"},
+ {"path":"paladin/retribution"},
+ {"path":"shaman/elemental"},
+ {"path":"shaman/enhancement"}
+]
