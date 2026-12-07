@@ -4,100 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WoW Forever 전문화별 BiS 장비</title>
-<meta name="description" content="와우헤드 와우 포에버 BiS 가이드를 전문화별 장비칸 · 던전별로 정리 — 가이드가 바뀌면 자동 갱신">
+<meta name="description" content="와우헤드 와우 포에버 BiS 가이드를 전문화별 장비칸 · 파밍 표로 정리 — 가이드가 바뀌면 자동 갱신">
 <meta property="og:title" content="WoW Forever 전문화별 BiS 장비">
-<meta property="og:description" content="전문화별 BiS 장비칸 · 부위별 순위 · 던전별 모아보기 (와우헤드 가이드 · 자동 갱신)">
+<meta property="og:description" content="전문화별 BiS 장비칸 · 얻는 곳별 파밍 표 · 얻은 칸 체크 (와우헤드 가이드 · 자동 갱신)">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* VOICE  게임 도구 — 조용하고 촘촘하게, 장비 자체가 주인공
-   IDEA   게임 안 캐릭터 창 + 아이템 툴팁(능력치 아래에 「얻는 곳」을 붙인 판)
-   PICTURE 장비칸(왼쪽 6 · 오른쪽 8 · 아래 무기 3) 가운데에 고른 부위의 순위
-   COLOUR 짙은 먹색 바탕 · 아이템 등급 색 · 고른 직업 색 하나가 강조
+   IDEA   게임 안 캐릭터 창(장비칸) + 파밍 동선표(얻는 곳별) · 툴팁 맨 위 = 어디서 · 몇 순위
+   PICTURE 얻는 길 막대(던전·상인·퀘스트…) → 장비칸 / 파밍 표
+   COLOUR 짙은 먹색 바탕 · 아이템 등급 색 · 고른 직업 색 하나 · 얻는 길 색 일곱(글자와 함께)
    TYPE   Pretendard 한 벌(굵기로 위계)
-   LAYOUT 노트북 = 장비칸 3열 · 720px = 장비칸 2열 + 순위 아래 · 휴대폰 = 칸 2열 묶음 → 순위 */
+   LAYOUT 노트북 = 장비칸 3열(왼쪽 9 · 순위 · 오른쪽 8) · 720px = 2열 + 순위 아래 · 휴대폰 = 칸 2열 → 순위 */
   :root {
     --bg: #0c0e12; --panel: #13161c; --panel2: #181c23; --line: #20242c; --line2: #2c323d;
     --ink: #eceef2; --ink2: #a9aeb9; --ink3: #737a87; --cc: #d6b46a;
-    --q0: #9d9d9d; --q1: #ffffff; --q2: #1eff00; --q3: #0070dd; --q4: #a335ee; --q5: #ff8000;
-    --q3t: #4a9eff; --q4t: #b766ff;
+    --q0: #9d9d9d; --q1: #ffffff; --q2: #1eff00; --q3: #4a9eff; --q4: #b766ff; --q5: #ff8000;
     --t1: #f0c050; --t2: #76c98a; --t3: #6aa6e0; --t4: #8a909c;
+    --k-dungeon: #e0b860; --k-vendor: #c49be8; --k-quest: #7cc48a; --k-craft: #6aa6e0; --k-rep: #e39a7b; --k-world: #9fb3c8; --k-other: #6c7280;
   }
   * { box-sizing: border-box; min-width: 0; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; overflow-x: clip; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 22px max(16px, 2.5vw) 60px; }
-  .topnav { display: flex; gap: 2px; margin-bottom: 18px; font-size: 13px; }
-  .topnav a { padding: 5px 12px; border-radius: 6px; color: var(--ink3); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px max(16px, 2.5vw) 60px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+  .top h1 { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+  .topnav { display: flex; gap: 2px; font-size: 13px; }
+  .topnav a { padding: 6px 12px; border-radius: 6px; color: var(--ink3); }
   .topnav a.on { background: var(--panel2); color: var(--ink); }
   .topnav a:hover { color: var(--ink); }
-  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 24px; }
-  header h1 { margin: 0; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; }
-  header .meta { color: var(--ink3); font-size: 12.5px; }
-  .warn { margin: 12px 0 0; padding: 8px 12px; border: 1px solid #5a4a25; background: #2a2414; color: #e7cf95; border-radius: 8px; font-size: 13px; display: none; }
+  .meta { color: var(--ink3); font-size: 12.5px; margin-top: 4px; }
+  .warn { margin: 10px 0 0; padding: 8px 12px; border: 1px solid #5a4a25; background: #2a2414; color: #e7cf95; border-radius: 8px; font-size: 13px; display: none; }
 
-  /* 직업 · 전문화 */
-  .classes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; }
-  .cbtn { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink2); cursor: pointer; font-size: 13.5px; }
-  .cbtn img { width: 26px; height: 26px; border-radius: 6px; filter: saturate(.75) brightness(.9); }
+  /* 직업 · 전문화 · 보기 */
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; }
+  .classes { display: flex; flex-wrap: wrap; gap: 2px; }
+  .cbtn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink2); cursor: pointer; font-size: 13.5px; }
+  .cbtn img { width: 24px; height: 24px; border-radius: 6px; filter: saturate(.7) brightness(.85); }
   .cbtn:hover { background: var(--panel); color: var(--ink); }
-  .cbtn[aria-pressed="true"] { background: var(--panel2); border-color: var(--line2); color: var(--cc); font-weight: 600; }
+  .cbtn[aria-pressed="true"] { background: color-mix(in srgb, var(--cc) 9%, var(--panel)); border-color: var(--cc); color: var(--cc); font-weight: 700; }
   .cbtn[aria-pressed="true"] img { filter: none; }
-  .specs { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; border-bottom: 1px solid var(--line); }
-  .sbtn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 2px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--ink3); cursor: pointer; font-size: 15px; }
-  .sbtn img { width: 22px; height: 22px; border-radius: 5px; opacity: .7; }
-  .sbtn small { font-size: 12px; color: var(--ink3); }
-  .sbtn:hover { color: var(--ink); }
-  .sbtn[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--cc); font-weight: 600; }
-  .sbtn[aria-pressed="true"] img { opacity: 1; }
-
-  .controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 14px 0; }
-  .seg { display: inline-flex; padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-  .seg button { background: none; border: 0; padding: 5px 12px; border-radius: 6px; color: var(--ink3); cursor: pointer; font-size: 13px; }
+  .vsep { width: 1px; height: 24px; background: var(--line2); }
+  .seg { display: inline-flex; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+  .seg button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 5px 12px; border-radius: 6px; color: var(--ink2); cursor: pointer; font-size: 13.5px; }
+  .seg button img { width: 18px; height: 18px; border-radius: 4px; opacity: .75; }
+  .seg button small { font-size: 11.5px; color: var(--ink3); }
   .seg button:hover { color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--line2); color: var(--ink); font-weight: 600; }
-  .ctl { display: inline-flex; align-items: center; gap: 8px; color: var(--ink3); font-size: 12.5px; }
+  .seg button[aria-pressed="true"] { background: var(--line2); color: var(--ink); font-weight: 700; }
+  .seg button[aria-pressed="true"] img { opacity: 1; }
   .guide-link { margin-left: auto; font-size: 12.5px; color: var(--ink3); }
   .guide-link:hover { color: var(--ink); }
 
+  /* 얻는 길 요약 */
+  .sum { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; margin: 14px 0; padding: 12px 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+  .sum-t b { display: block; font-size: 17px; }
+  .sum-t span { font-size: 12.5px; color: var(--ink2); }
+  .bar { display: flex; gap: 2px; height: 12px; border-radius: 4px; overflow: hidden; }
+  .bar button { border: 0; padding: 0; cursor: pointer; }
+  .bar button:hover { filter: brightness(1.25); }
+  .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 7px; font-size: 13px; color: var(--ink2); }
+  .legend button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+  .legend button:hover { color: var(--ink); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; flex: none; }
+
   /* 장비칸 */
-  .doll { display: grid; grid-template-columns: 258px minmax(0, 1fr) 258px; gap: 12px; align-items: start; }
+  .doll { display: grid; grid-template-columns: 286px minmax(0, 1fr) 286px; gap: 12px; align-items: start; }
   .col { display: grid; gap: 5px; }
-  .weapons { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 258px)); justify-content: center; gap: 5px; }
-  .slot { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 6px 10px 6px 6px; min-height: 56px;
+  .slot { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 6px 10px 6px 6px; min-height: 52px;
           background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; text-align: left; }
   .slot:hover { background: var(--panel2); border-color: var(--line2); }
-  .slot[aria-pressed="true"] { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 7%, var(--panel)); }
-  .col.right .slot { grid-template-columns: minmax(0, 1fr) 42px; text-align: right; padding: 6px 6px 6px 10px; }
-  .col.right .slot .ic { order: 2; }
-  .ic { display: block; width: 42px; height: 42px; border-radius: 6px; border: 1.5px solid var(--qc, #333); background: #000 center/cover no-repeat; flex: none; }
+  .slot[aria-pressed="true"] { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 8%, var(--panel)); }
+  .col .gap { height: 6px; }
+  .ic { display: block; width: 38px; height: 38px; border-radius: 6px; border: 1.5px solid var(--qc, #333); background: #000 center/cover no-repeat; flex: none; }
   .ic.empty { border: 1.5px dashed var(--line2); background: none; }
-  .slot .lbl { color: var(--ink3); font-size: 11.5px; line-height: 1.2; }
-  .slot .nm { font-size: 13.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .slot .src { color: var(--ink3); font-size: 11.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .nm { font-size: 13.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .sub { color: var(--ink2); font-size: 12px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slot .none { color: var(--ink3); font-weight: 400; }
-  .q0 { color: var(--q0); } .q1 { color: var(--q1); } .q2 { color: var(--q2); } .q3 { color: var(--q3t); } .q4 { color: var(--q4t); } .q5 { color: var(--q5); }
+  .q0 { color: var(--q0); } .q1 { color: var(--q1); } .q2 { color: var(--q2); } .q3 { color: var(--q3); } .q4 { color: var(--q4); } .q5 { color: var(--q5); }
 
-  .center { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 10px; }
-  .center h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .center h2 small { color: var(--ink3); font-size: 12.5px; font-weight: 400; }
-  .cat { margin: 14px 0 2px; color: var(--ink2); font-size: 12.5px; font-weight: 600; }
-  .row { display: grid; grid-template-columns: 50px 36px minmax(0, 1fr); gap: 10px; align-items: start; padding: 9px 4px; border-top: 1px solid var(--line); }
-  .cat + .row, h2 + .row { border-top: 0; }
-  .row .ic { width: 36px; height: 36px; border-radius: 5px; cursor: help; }
-  .row .nm { font-weight: 600; font-size: 14px; line-height: 1.35; }
-  .row .nm a:hover { text-decoration: underline; }
-  .row .en { color: var(--ink3); font-size: 11.5px; font-weight: 400; margin-left: 5px; }
-  .row .alt { margin-top: 2px; }
-  .where { color: var(--ink2); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
+  .center { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px 8px; }
+  .center h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .center h2 small { color: var(--ink2); font-size: 13px; font-weight: 400; }
+  .cat { margin: 14px 0 0; color: var(--ink2); font-size: 13px; font-weight: 700; }
+  .rk, .rk-h { display: grid; grid-template-columns: 52px 36px minmax(0, 1fr) minmax(0, 250px); gap: 12px; align-items: center; }
+  .rk-h { margin-top: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink3); }
+  .rk { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .rk:last-child { border-bottom: 0; }
+  .rk .ic { width: 36px; height: 36px; border-radius: 5px; cursor: help; }
+  .rk .nm { font-weight: 700; font-size: 14.5px; line-height: 1.35; }
+  .rk .nm a:hover { text-decoration: underline; }
+  .rk .en { color: var(--ink3); font-size: 11.5px; font-weight: 400; margin-left: 5px; }
+  .rk .alt { margin-top: 2px; }
+  .where { font-size: 13px; color: #d4d7de; line-height: 1.4; }
+  .where + .where { margin-top: 4px; }
   .where a { border-bottom: 1px dotted #ffffff38; }
   .where a:hover { color: var(--ink); }
-  .k { display: inline-block; min-width: 44px; margin-right: 6px; color: var(--ink3); font-size: 11.5px; }
-  .k.dungeon { color: #d7c08e; }
+  .k { display: block; font-size: 12px; font-weight: 700; }
   .side { display: inline-block; font-size: 10.5px; line-height: 15px; padding: 0 4px; border-radius: 3px; margin-right: 5px; font-weight: 700; vertical-align: 1px; }
   .side.A { background: #1b2f4f; color: #8fb8ff; } .side.H { background: #4a1c1c; color: #ff9a8f; }
-  .tier { display: inline-block; width: 50px; margin-top: 8px; padding: 2px 0; border-radius: 5px; font-size: 11px; font-weight: 700; text-align: center; }
+  .tier { display: inline-block; width: 52px; padding: 3px 0; border-radius: 5px; font-size: 12px; font-weight: 700; text-align: center; }
   .tier.t1 { color: #1a1406; background: var(--t1); }
   .tier.t2 { color: var(--t2); background: color-mix(in srgb, var(--t2) 14%, transparent); }
   .tier.t3 { color: var(--t3); background: color-mix(in srgb, var(--t3) 14%, transparent); }
@@ -105,22 +111,28 @@
   .note { font-size: 11px; color: var(--ink2); background: var(--line); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; font-weight: 400; vertical-align: 1px; }
   .empty-msg { color: var(--ink3); padding: 20px 4px; }
 
-  /* 던전별 */
-  .dg { columns: 3 330px; column-gap: 12px; }
-  .dbox { break-inside: avoid; margin-bottom: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 8px; }
-  .dbox h3 { margin: 0 0 4px; font-size: 15.5px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .dbox h3 .cnt { color: var(--ink3); font-size: 12px; font-weight: 400; }
-  .wing { margin: 10px 0 0; font-size: 12px; color: #d7c08e; font-weight: 600; }
-  .boss { margin: 7px 0 1px; color: var(--ink3); font-size: 12px; }
-  .di { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 3px 4px; margin: 0 -4px; border-radius: 5px; font-size: 13px; cursor: default; }
-  .di:hover { background: var(--panel2); }
-  .di .ic { width: 24px; height: 24px; border-radius: 4px; border-width: 1px; }
-  .di .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .di .sl { color: var(--ink3); font-size: 11.5px; white-space: nowrap; }
-  .di .mini { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: 1px; }
-  .mini.t1 { background: var(--t1); } .mini.t2 { background: var(--t2); } .mini.t3 { background: var(--t3); } .mini.t4 { background: var(--t4); }
-  .di .from { grid-column: 2 / 4; margin-top: -3px; color: var(--ink3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sec-title { margin: 22px 0 10px; font-size: 14px; color: var(--ink2); font-weight: 600; }
+  /* 파밍 표 */
+  .farm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; font-size: 13.5px; color: var(--ink2); }
+  .farm-head b { color: var(--ink); }
+  .farm-head .clear { background: none; border: 0; padding: 0; color: var(--ink3); cursor: pointer; font-size: 12.5px; text-decoration: underline; }
+  .fg-wrap { columns: 2 430px; column-gap: 14px; }
+  .fg { break-inside: avoid; margin-bottom: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 4px; scroll-margin-top: 12px; }
+  .fg-h { display: flex; align-items: baseline; gap: 8px; padding-bottom: 6px; }
+  .fg-h h3 { margin: 0; font-size: 16px; }
+  .fg-h .sub { font-size: 12px; color: var(--ink3); }
+  .fg-h .left { margin-left: auto; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+  .fr { display: grid; grid-template-columns: 20px 32px 66px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+  .fr.got { opacity: .42; }
+  .fr input { width: 16px; height: 16px; margin: 0; accent-color: var(--cc); cursor: pointer; }
+  .fr .ic { width: 32px; height: 32px; border-radius: 5px; }
+  .fr .sl { font-size: 12.5px; color: var(--ink2); }
+  .fr .nm { font-size: 14px; font-weight: 700; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fr .nm a:hover { text-decoration: underline; }
+  .fr .w { font-size: 12px; color: var(--ink2); display: block; }
+  .fr .slm { display: none; color: var(--ink); }
+  .fr .mini { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+  .mini.t1 { color: #1a1406; background: var(--t1); } .mini.t2 { color: var(--t2); background: color-mix(in srgb, var(--t2) 14%, transparent); }
+  .mini.t3 { color: var(--t3); background: color-mix(in srgb, var(--t3) 14%, transparent); } .mini.t4 { color: var(--t4); background: color-mix(in srgb, var(--t4) 14%, transparent); }
 
   .ench { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 6px; }
   .ench h3 { margin: 0 0 6px; font-size: 14px; }
@@ -132,35 +144,33 @@
   .ench td:nth-child(2) a { color: var(--q2); }
   .ench td:last-child { color: var(--ink3); font-size: 12px; }
 
-  /* 툴팁 카드 = 와우헤드 능력치 + 얻는 곳 */
-  #tip { position: fixed; z-index: 50; width: 330px; max-width: calc(100vw - 16px); background: #070a10f2; border: 1px solid #39404d; border-radius: 8px;
-         box-shadow: 0 8px 24px #0008; padding: 10px 12px; font-size: 13px; line-height: 1.45; pointer-events: none; display: none; }
+  /* 툴팁 카드 = 어디서(맨 위) + 와우헤드 능력치 + 몇 순위 */
+  #tip { position: fixed; z-index: 50; width: 340px; max-width: calc(100vw - 16px); background: #070a10f5; border: 1px solid #39404d; border-radius: 9px;
+         box-shadow: 0 8px 24px #0008; font-size: 13px; line-height: 1.45; pointer-events: none; display: none; overflow: hidden; }
   #tip.on { display: block; }
-  #tip .hd { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: start; }
+  #tip .from { padding: 9px 14px; border-bottom: 1px solid #2a303b; background: color-mix(in srgb, var(--kc, #8a909c) 11%, #070a10); }
+  #tip .from + .from { border-top: 0; }
+  #tip .from .kk { font-size: 11.5px; font-weight: 700; color: var(--kc); }
+  #tip .from .ww { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  #tip .from .ww .gt { color: var(--ink3); font-weight: 400; margin: 0 3px; }
+  #tip .hd { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 14px; }
   #tip .hd .ic { width: 40px; height: 40px; }
   #tip .wh { color: #fff; }
   #tip .wh table { width: 100%; border-collapse: collapse; }
   #tip .wh td, #tip .wh th { padding: 0; vertical-align: top; font-weight: 400; text-align: left; }
   #tip .wh th { text-align: right; padding-left: 10px; white-space: nowrap; }
-  #tip .wh b { font-size: 14px; }
+  #tip .wh b { font-size: 14.5px; }
   #tip .wh .q { color: #ffd100; }
-  #tip .wh .q0 { color: var(--q0); } #tip .wh .q1 { color: #fff; } #tip .wh .q2 { color: var(--q2); } #tip .wh .q3 { color: var(--q3t); } #tip .wh .q4 { color: var(--q4t); } #tip .wh .q5 { color: var(--q5); }
-  #tip .wh .moneygold::after { content: "금"; color: #ffd100; margin: 0 3px 0 1px; }
-  #tip .wh .moneysilver::after { content: "은"; color: #c7c7cf; margin: 0 3px 0 1px; }
-  #tip .wh .moneycopper::after { content: "동"; color: #c8743a; margin-left: 1px; }
+  #tip .wh .q0 { color: var(--q0); } #tip .wh .q1 { color: #fff; } #tip .wh .q2 { color: var(--q2); } #tip .wh .q3 { color: var(--q3); } #tip .wh .q4 { color: var(--q4); } #tip .wh .q5 { color: var(--q5); }
   #tip .wait { color: var(--ink3); font-size: 12px; }
-  #tip .get { margin-top: 9px; padding-top: 8px; border-top: 1px solid #2a303b; }
-  #tip .get h4 { margin: 0 0 3px; font-size: 11.5px; color: var(--ink3); font-weight: 600; }
-  #tip .get .w { color: var(--ink); font-size: 13px; }
-  #tip .get .w + .w { margin-top: 2px; }
-  #tip .foot { margin-top: 8px; display: flex; align-items: center; gap: 8px; color: var(--ink3); font-size: 11.5px; }
-  #tip .foot .tier { width: auto; padding: 1px 7px; margin: 0; }
+  #tip .foot { padding: 8px 14px 10px; border-top: 1px solid #2a303b; display: flex; align-items: center; gap: 8px; color: var(--ink2); font-size: 12.5px; }
+  #tip .foot .tier { width: auto; padding: 1px 7px; flex: none; }
   #tip .x { display: none; }
   .sheet-bg { position: fixed; inset: 0; z-index: 49; background: #0009; display: none; }
   @media (hover: none) {
-    #tip { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-height: 72vh; overflow: auto; pointer-events: auto; padding: 14px; }
-    #tip .x { display: block; position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--ink2); font-size: 22px; padding: 4px 8px; }
-    #tip .open { display: inline-block; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 6px; color: var(--ink); }
+    #tip { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-height: 72vh; overflow: auto; pointer-events: auto; }
+    #tip .x { display: block; position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--ink2); font-size: 22px; padding: 4px 8px; }
+    #tip .open { display: inline-block; margin: 0 14px 12px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 6px; color: var(--ink); }
     .sheet-bg.on { display: block; }
   }
   @media (hover: hover) { #tip .open { display: none; } }
@@ -171,70 +181,65 @@
   .notes a { color: var(--cc); }
   footer { margin-top: 18px; color: var(--ink3); font-size: 12px; }
 
-  @media (max-width: 960px) {
+  @media (max-width: 980px) {
     .doll { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .center { grid-column: 1 / -1; grid-row: 3; }
-    .weapons { grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .col.right .slot { grid-template-columns: 42px minmax(0, 1fr); text-align: left; padding: 6px 10px 6px 6px; }
-    .col.right .slot .ic { order: 0; }
+    .center { grid-column: 1 / -1; grid-row: 2; }
+    .sum { grid-template-columns: minmax(0, 1fr); }
+    .rk, .rk-h { grid-template-columns: 52px 36px minmax(0, 1fr); }
+    .rk-h span:last-child { display: none; }
+    .rk .src { grid-column: 3; }
   }
   @media (max-width: 600px) {
-    header h1 { font-size: 23px; }
+    .top h1 { font-size: 22px; }
     .doll { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
-    .doll .col, .doll .weapons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
-    .col.left { order: 1; } .col.right { order: 2; } .weapons { order: 3; } .center { order: 4; }
-    .slot { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; min-height: 46px; padding: 5px 8px 5px 5px; }
-    .col.right .slot { grid-template-columns: 34px minmax(0, 1fr); padding: 5px 8px 5px 5px; }
-    .ic { width: 34px; height: 34px; }
+    .doll .col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .col .gap { display: none; }
+    .col.left { order: 1; } .col.right { order: 2; } .center { order: 3; margin-top: 8px; padding: 12px; }
+    .slot { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; min-height: 46px; padding: 5px 8px 5px 5px; }
+    .ic { width: 32px; height: 32px; }
     .slot .nm { font-size: 12.5px; }
-    .slot .src { display: none; }
-    .center { margin-top: 8px; padding: 12px; }
-    .row { grid-template-columns: 42px 30px minmax(0, 1fr); gap: 8px; }
-    .row .ic { width: 30px; height: 30px; }
-    .tier { width: 42px; font-size: 10.5px; }
-    .row .en { display: none; }
-    .k { min-width: 0; }
+    .rk, .rk-h { grid-template-columns: 44px 30px minmax(0, 1fr); gap: 8px; }
+    .rk .ic { width: 30px; height: 30px; }
+    .tier { width: 44px; font-size: 11px; }
+    .rk .en { display: none; }
+    .fr { grid-template-columns: 20px 30px minmax(0, 1fr); }
+    .fr .sl { display: none; }
+    .fr .slm { display: inline; }
+    .vsep { display: none; }
+    .fr .ic { width: 30px; height: 30px; }
     .guide-link { margin-left: 0; }
-    .sbtn { font-size: 14px; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav class="topnav"><a href="./">DPS 비교</a><a href="./bis.html" class="on">BiS 장비</a></nav>
-  <header>
+  <div class="top">
     <h1>전문화별 BiS 장비</h1>
-    <div class="meta" id="meta">불러오는 중…</div>
-  </header>
+    <nav class="topnav"><a href="./">DPS 비교</a><a href="./bis.html" class="on">BiS 장비</a></nav>
+  </div>
+  <div class="meta" id="meta">불러오는 중…</div>
   <div class="warn" id="warn"></div>
 
-  <div class="classes" id="classes"></div>
-  <div class="specs" id="specs"></div>
-
-  <div class="controls">
-    <div class="seg" role="group" aria-label="보기" id="views">
-      <button type="button" data-view="doll" aria-pressed="true">장비칸</button>
-      <button type="button" data-view="dungeon" aria-pressed="false">던전별 모아보기</button>
-    </div>
-    <span class="ctl" id="buildWrap" hidden>구성 <span class="seg" role="group" aria-label="구성" id="builds"></span></span>
-    <span class="ctl" id="tierWrap" hidden>등급 <span class="seg" role="group" aria-label="등급" id="tiers">
-      <button type="button" data-tier="1" aria-pressed="false">BiS만</button>
-      <button type="button" data-tier="2" aria-pressed="true">좋음까지</button>
-      <button type="button" data-tier="4" aria-pressed="false">전부</button>
-    </span></span>
+  <div class="pick">
+    <div class="classes" id="classes"></div>
+    <span class="vsep"></span>
+    <span class="seg" role="group" aria-label="전문화" id="specs"></span>
+    <span class="seg" role="group" aria-label="구성" id="builds" hidden></span>
     <a class="guide-link" id="guideLink" target="_blank" rel="noopener"></a>
   </div>
+
+  <section class="sum" id="sum"></section>
 
   <main id="view" aria-live="polite"></main>
 
   <section class="notes">
     <div>
       <p><b>자료</b> — <a href="https://www.wowhead.com/forever/guides" target="_blank" rel="noopener">와우헤드 와우 포에버 가이드</a>의 전문화별 Best in Slot 표 그대로(순위·대안·얻는 곳). 사람이 쓴 가이드라 전문화마다 세부가 조금씩 다릅니다.</p>
-      <p><b>등급</b> — <span class="tier t1" style="width:auto;padding:1px 6px;margin:0">BiS</span> <span class="tier t2" style="width:auto;padding:1px 6px;margin:0">좋음</span> <span class="tier t3" style="width:auto;padding:1px 6px;margin:0">괜찮음</span> <span class="tier t4" style="width:auto;padding:1px 6px;margin:0">대안</span> 네 단계. 「이론상」 같은 덧말은 옆에 작게.</p>
+      <p><b>등급</b> — <span class="tier t1" style="width:auto;padding:1px 6px">BiS</span> <span class="tier t2" style="width:auto;padding:1px 6px">좋음</span> <span class="tier t3" style="width:auto;padding:1px 6px">괜찮음</span> <span class="tier t4" style="width:auto;padding:1px 6px">대안</span> 네 단계. 「이론상」 같은 덧말은 옆에 작게.</p>
     </div>
     <div>
-      <p><b>보는 법</b> — 칸을 누르면 그 부위의 전체 순위. 아이템에 마우스를 올리면(휴대폰은 누르면) 능력치와 얻는 곳(던전 · 구역 · 보스)이 함께 뜹니다. 이름을 누르면 와우헤드.</p>
-      <p><b>이름</b> — 와우헤드 한국어(포에버 → 클래식). 한글이 없는 포에버 신규 아이템은 영문. <span class="side A">얼</span><span class="side H">호</span> = 진영마다 다름. <b>갱신</b> = 하루 1번 아침 6시쯤, 가이드가 바뀐 때만.</p>
+      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
+      <p><b>이름</b> — 와우헤드 한국어(포에버 → 클래식 → 불타는 성전). 공식 한글이 없는 포에버 신규 아이템은 영문 · 퀘스트 6개는 옮긴 이름. <span class="side A">얼</span><span class="side H">호</span> = 진영마다 다름. <b>갱신</b> = 하루 1번 아침 6시쯤, 가이드가 바뀐 때만.</p>
     </div>
   </section>
   <footer>가이드 내용의 저작권은 와우헤드와 각 가이드 작성자에게 있습니다 · 원문 링크는 각 전문화 위쪽에.</footer>
@@ -265,21 +270,27 @@ const ENCH_WORDS = [[/2[- ]?hand(er|ed)?( weapons?)?|two[- ]hand(ed)?( weapons?)
   [/\bshoulders?\b/gi, '어깨'], [/\b(back|cloak)\b/gi, '등'], [/\bchest\b/gi, '가슴'], [/\b(wrists?|bracers?)\b/gi, '손목'], [/\b(hands|gloves)\b/gi, '손'],
   [/\blegs\b/gi, '다리'], [/\b(feet|boots)\b/gi, '발'], [/\branged\b/gi, '원거리'], [/\bshield\b/gi, '방패'], [/\bweapons?\b/gi, '무기'], [/\s*(,\s*&|&|,|\band\b)\s*/g, ' · ']];
 const enchSlot = (s) => ENCH_WORDS.reduce((a, [re, k]) => a.replace(re, k), s).replace(/(\s·\s)+/g, ' · ').trim();
-const LEFT = ['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'WRIST'];
+// 장비칸 = 캐릭터 창 순서 · 무기 셋은 왼쪽 아래(왼쪽 9 · 오른쪽 8)
+const LEFT = ['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'WRIST', null, 'MAIN', 'OFF', 'RANGED'];
 const RIGHT = ['HANDS', 'WAIST', 'LEGS', 'FEET', ['RING', 0], ['RING', 1], ['TRINKET', 0], ['TRINKET', 1]];
-const WEAP = ['MAIN', 'OFF', 'RANGED'];
 const TIER = { 1: 'BiS', 2: '좋음', 3: '괜찮음', 4: '대안' };
-const KIND = { dungeon: '던전', craft: '제작', quest: '퀘스트', rep: '평판·PvP', vendor: '상인', world: '필드 드랍', other: '기타' };
+const KINDS = ['dungeon', 'vendor', 'quest', 'craft', 'rep', 'world', 'other'];
+const KIND = { dungeon: '던전', vendor: '상인', quest: '퀘스트', craft: '제작', rep: '평판·PvP', world: '필드 드랍', other: '그 밖' };
+const WING_ORDER = ['정문', '후문', '하층', '상층', '동쪽', '서쪽', '북쪽', ''];
 const ICON = (n, s = 'large') => `https://wow.zamimg.com/images/wow/icons/${s}/${n || 'inv_misc_questionmark'}.jpg`;
 const WHL = (t) => `https://www.wowhead.com/forever/ko/${t}`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const kst = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 const $ = (id) => document.getElementById(id);
 const sideTag = (s) => (s ? `<span class="side ${s}">${s === 'A' ? '얼' : '호'}</span>` : '');
+const kc = (k) => `var(--k-${KIND[k] ? k : 'other'})`;
 
 let D = null;
-const S = { g: null, b: 0, view: 'doll', slot: 'HEAD', tier: 2 };
-let CTX = new Map(); // 아이템 → 이 구성에서의 등급 · 부위 · 얻는 곳(툴팁용)
+const S = { g: null, b: 0, view: 'doll', slot: 'HEAD', tier: 1 };
+let CTX = new Map(); // 아이템 → 이 구성에서의 등급 · 부위 · 순위 · 얻는 곳
+let GOT = new Set(); // 얻은 아이템(파밍 표 체크) — 전문화와 상관없이 아이템 번호로
+try { GOT = new Set(JSON.parse(localStorage.getItem('bis.got') || '[]')); } catch (e) { GOT = new Set(); }
+const saveGot = () => localStorage.setItem('bis.got', JSON.stringify([...GOT]));
 
 const guideName = (g) => `${g.specKo}${g.spec === 'feral' ? `(${g.roleKo})` : ''} ${g.clsKo}`;
 const item = (id) => D.items[id] || { n: `#${id}`, q: 1, icon: '' };
@@ -287,36 +298,56 @@ const item = (id) => D.items[id] || { n: `#${id}`, q: 1, icon: '' };
 const srcHtml = (h) => h.replace(/<a data-i="(\d+)">/g, (m, id) => `<a href="${WHL('item=' + id)}" target="_blank" rel="noopener">`)
                         .replace(/<a data-w="([a-z-]+=\d+)">/g, (m, t) => `<a href="${WHL(t)}" target="_blank" rel="noopener">`);
 const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-// 던전 = 「던전 · 구역 · 보스」 한 줄로(가이드 글엔 보스만 있거나 던전이 괄호에 들어 있다)
-function where(s) {
+// 던전 = 던전 · 구역 · 보스 조각으로(가이드 글엔 보스만 있거나 던전이 괄호에 들어 있다)
+function parts(s) {
   if (s.kind === 'dungeon' && s.zone != null) {
     let rest = s.html.replace(/<a data-w="zone=\d+">[^<]*<\/a>/g, '').replace(/\(\s*\)/g, '').replace(/^[\s\-–,:/]+|[\s\-–,:/(]+$/g, '').trim();
     if (/multiple bosses|several bosses|trash/i.test(plain(rest))) rest = '여러 보스';
-    return [esc((D.zones[s.zone] || {}).n || ''), s.wing && esc(s.wing), rest && srcHtml(rest)].filter(Boolean).join(' · ');
+    return [esc((D.zones[s.zone] || {}).n || ''), s.wing && esc(s.wing), rest && srcHtml(rest)].filter(Boolean);
   }
-  return srcHtml(s.html);
+  return [srcHtml(s.html)];
 }
-// 글이 얻는 길 이름 그대로면(「필드 드랍」 「퀘스트」) 꼬리표를 한 번만
-const srcLine = (s) => { const w = where(s); const k = KIND[s.kind] || ''; const same = plain(w).trim() === k;
-  return `${!same ? `<span class="k ${s.kind}">${k}</span>` : ''}${sideTag(s.side)}${w}`; };
+const where = (s, sep = ' · ') => parts(s).join(sep);
+const kindOf = (s) => (s && KIND[s.kind] ? s.kind : 'other');
+// 순위 표의 얻는 곳 한 칸 = 색 이름표 + 자리
+const srcCell = (s) => `<div class="where"><span class="k" style="color:${kc(kindOf(s))}">${KIND[kindOf(s)]}</span>${sideTag(s.side)}${where(s)}</div>`;
 
 function buildCtx(b) {
   CTX = new Map();
-  for (const [slot, cats] of Object.entries(b.slots)) for (const c of cats) for (const r of c.rows) for (const x of r.items) {
-    const prev = CTX.get(x.id);
-    if (prev && prev.tier <= r.tier) continue;
-    CTX.set(x.id, { tier: r.tier, note: r.note, slot: c.cat || SLOT_KO[slot], side: x.side || '', srcs: r.src.filter((s) => !s.side || !x.side || s.side === x.side) });
+  for (const [slot, cats] of Object.entries(b.slots)) {
+    let rank = 0;
+    for (const c of cats) for (const r of c.rows) {
+      rank++;
+      for (const x of r.items) {
+        const prev = CTX.get(x.id);
+        if (prev && prev.tier <= r.tier) continue;
+        CTX.set(x.id, { tier: r.tier, note: r.note, slot: c.cat || SLOT_KO[slot], slotKey: slot, rank, side: x.side || '', srcs: r.src.filter((s) => !s.side || !x.side || s.side === x.side) });
+      }
+    }
   }
 }
+// 장비칸 17칸(빈 칸 빼고) = 요약 막대·파밍 표의 바탕
+function dollSlots() {
+  const b = S.g.builds[S.b];
+  const out = [];
+  for (const k of [...LEFT, ...RIGHT]) {
+    if (!k) continue;
+    const [key, idx] = Array.isArray(k) ? k : [k, 0];
+    const id = (b.doll[key] || [])[idx];
+    if (id) out.push({ key, idx, id, label: SLOT_KO[key] + (key === 'RING' || key === 'TRINKET' ? ` ${idx + 1}` : '') });
+  }
+  return out;
+}
+const mainKind = (id) => { const c = CTX.get(id); return kindOf(c && (c.srcs.find((s) => s.kind === 'dungeon') || c.srcs[0])); };
 
 function readUrl() {
   const p = new URLSearchParams(location.search);
   const want = p.get('s') || localStorage.getItem('bis.s');
   S.g = D.guides.find((g) => g.id === want) || D.guides.find((g) => g.id === 'rogue/combat') || D.guides[0];
   S.b = Math.min(+(p.get('b') || 0), S.g.builds.length - 1);
-  S.view = p.get('v') === 'dungeon' ? 'dungeon' : 'doll';
+  S.view = ['farm', 'dungeon'].includes(p.get('v')) ? 'farm' : 'doll';
   S.slot = SLOT_KO[p.get('slot')] ? p.get('slot') : 'HEAD';
-  S.tier = [1, 2, 4].includes(+p.get('t')) ? +p.get('t') : 2;
+  S.tier = [1, 2, 4].includes(+p.get('t')) ? +p.get('t') : 1;
 }
 function writeUrl() {
   const p = new URLSearchParams();
@@ -324,7 +355,7 @@ function writeUrl() {
   if (S.b) p.set('b', S.b);
   if (S.view !== 'doll') p.set('v', S.view);
   if (S.view === 'doll' && S.slot !== 'HEAD') p.set('slot', S.slot);
-  if (S.view === 'dungeon' && S.tier !== 2) p.set('t', S.tier);
+  if (S.view === 'farm' && S.tier !== 1) p.set('t', S.tier);
   history.replaceState(null, '', '?' + p.toString());
   localStorage.setItem('bis.s', S.g.id);
 }
@@ -336,15 +367,27 @@ function renderPicker() {
     `<button type="button" class="cbtn" data-cls="${c}" aria-pressed="${c === cls}"><img src="${ICON(CLASS[c].icon, 'medium')}" alt="">${CLASS[c].ko}</button>`).join('');
   const specs = D.guides.filter((g) => g.cls === cls).sort((a, b) => SPEC_ORDER.indexOf(a.spec) - SPEC_ORDER.indexOf(b.spec) || (a.role === 'dps' ? -1 : 1));
   $('specs').innerHTML = specs.map((g) =>
-    `<button type="button" class="sbtn" data-g="${esc(g.id)}" aria-pressed="${g === S.g}"><img src="${ICON(g.icon, 'medium')}" alt="">${esc(g.specKo)} <small>${esc(g.roleKo)}</small></button>`).join('');
+    `<button type="button" data-g="${esc(g.id)}" aria-pressed="${g === S.g}"><img src="${ICON(g.icon, 'medium')}" alt="">${esc(g.specKo)}${g.role === 'tank' || g.role === 'healer' || g.spec === 'feral' || g.spec === 'protection' || g.spec === 'holy' || g.spec === 'restoration' || g.spec === 'discipline' ? ` <small>${esc(g.roleKo)}</small>` : ''}</button>`).join('');
   const bs = S.g.builds;
-  $('buildWrap').hidden = bs.length < 2;
+  $('builds').hidden = bs.length < 2;
   $('builds').innerHTML = bs.map((b, i) => `<button type="button" data-b="${i}" aria-pressed="${i === S.b}">${esc(b.nameKo)}</button>`).join('');
-  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === S.view));
-  $('tierWrap').hidden = S.view !== 'dungeon';
-  document.querySelectorAll('#tiers button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.tier === S.tier));
   $('guideLink').href = S.g.url;
   $('guideLink').textContent = `와우헤드 원문 ↗${S.g.stale ? ' (이번에 못 읽음 · 지난 판)' : ''}`;
+}
+
+// ---------- 얻는 길 요약(막대 · 보기 바꾸기) ----------
+function renderSum() {
+  const slots = dollSlots();
+  const n = {};
+  for (const s of slots) { const k = mainKind(s.id); n[k] = (n[k] || 0) + 1; }
+  const zones = new Set();
+  for (const s of slots) { const c = CTX.get(s.id); const d = c && c.srcs.find((x) => x.kind === 'dungeon' && x.zone != null); if (d) zones.add(d.zone); }
+  const ks = KINDS.filter((k) => n[k]);
+  const dz = n.dungeon ? `던전 ${n.dungeon}칸 · ${zones.size}곳 — ${[...zones].map((z) => (D.zones[z] || {}).n).filter(Boolean).join(' · ')}` : '던전에서 얻는 BiS 없음';
+  $('sum').innerHTML = `<div class="sum-t"><b>${esc(guideName(S.g))} BiS ${slots.length}칸</b><span>${esc(dz)}</span></div>
+    <div><div class="bar">${ks.map((k) => `<button type="button" data-jump="${k}" style="flex:${n[k]};background:${kc(k)}" title="${KIND[k]} ${n[k]}칸 — 파밍 표에서 보기" aria-label="${KIND[k]} ${n[k]}칸"></button>`).join('')}</div>
+    <div class="legend">${ks.map((k) => `<button type="button" data-jump="${k}"><span class="dot" style="background:${kc(k)}"></span>${KIND[k]} ${n[k]}</button>`).join('')}</div></div>
+    <span class="seg" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button></span>`;
 }
 
 // ---------- 장비칸 ----------
@@ -356,14 +399,15 @@ function slotCard(key, idx = 0) {
   const on = S.slot === key;
   if (!id) {
     const msg = key === 'OFF' && b.doll.TWOHAND ? '양손 무기 사용' : '가이드에 없음';
-    return `<button type="button" class="slot" data-slot="${key}" aria-pressed="${on}"><span class="ic empty"></span><span><div class="lbl">${label}</div><div class="nm none">${msg}</div></span></button>`;
+    return `<button type="button" class="slot" data-slot="${key}" aria-pressed="${on}"><span class="ic empty"></span><span><div class="sub">${label}</div><div class="nm none">${msg}</div></span></button>`;
   }
   const it = item(id);
   const c = CTX.get(id);
-  const src = c ? [...new Set(c.srcs.map((s) => plain(where(s)) || KIND[s.kind]))].join(' / ') : '';
+  const k = mainKind(id);
+  const src = c ? [...new Set(c.srcs.map((s) => plain(where(s)) || KIND[kindOf(s)]))].join(' / ') : '';
   return `<button type="button" class="slot" data-slot="${key}" data-tip="${id}" aria-pressed="${on}">
     <span class="ic" style="${icStyle(it)}"></span>
-    <span><div class="lbl">${label}</div><div class="nm q${it.q ?? 1}">${esc(it.n)}</div><div class="src">${esc(src)}</div></span></button>`;
+    <span><div class="nm q${it.q ?? 1}">${esc(it.n)}</div><div class="sub"><span class="dot" style="background:${kc(k)}" title="${KIND[k]}"></span>${label} · ${esc(src)}</div></span></button>`;
 }
 function rowHtml(r) {
   const names = r.items.map((x, i) => {
@@ -372,78 +416,97 @@ function rowHtml(r) {
       it.en && it.en !== it.n ? `<span class="en">${esc(it.en)}</span>` : ''}${i === 0 && r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</span></div>`;
   }).join('');
   const first = item(r.items[0].id);
-  return `<div class="row"><span class="tier t${r.tier}" title="${esc(r.label)}">${TIER[r.tier]}</span>
+  return `<div class="rk"><span class="tier t${r.tier}" title="${esc(r.label)}">${TIER[r.tier]}</span>
     <span class="ic" data-tip="${r.items[0].id}" style="${icStyle(first, 'medium')}"></span>
-    <div>${names}${r.src.map((s) => `<div class="where">${srcLine(s)}</div>`).join('')}</div></div>`;
+    <div>${names}</div><div class="src">${r.src.map(srcCell).join('')}</div></div>`;
 }
 function renderDoll() {
   const b = S.g.builds[S.b];
   const cats = b.slots[S.slot] || [];
   const n = cats.reduce((a, c) => a + c.rows.length, 0);
+  const head = '<div class="rk-h"><span>등급</span><span></span><span>아이템</span><span>얻는 곳</span></div>';
   const center = `<section class="center">
-    <h2>${SLOT_KO[S.slot]} <small>${esc(guideName(S.g))}${b.nameKo ? ' · ' + esc(b.nameKo) : ''} · ${n}개 순위</small></h2>
-    ${cats.length ? cats.map((c) => `${c.cat || cats.length > 1 ? `<div class="cat">${esc(c.cat || SLOT_KO[S.slot])}</div>` : ''}${c.rows.map(rowHtml).join('')}`).join('') : '<div class="empty-msg">이 가이드에는 이 부위 목록이 없습니다.</div>'}
+    <h2>${SLOT_KO[S.slot]} <small>순위 ${n}개${b.nameKo ? ' · ' + esc(b.nameKo) : ''} · 다른 칸을 누르면 바뀝니다</small></h2>
+    ${cats.length ? cats.map((c) => `${c.cat || cats.length > 1 ? `<div class="cat">${esc(c.cat || SLOT_KO[S.slot])}</div>` : ''}${head}${c.rows.map(rowHtml).join('')}`).join('') : '<div class="empty-msg">이 가이드에는 이 부위 목록이 없습니다.</div>'}
   </section>`;
   const ench = S.g.enchants.length ? `<section class="ench"><h3>마법부여</h3><div class="scroll"><table>${S.g.enchants.map((e) =>
     `<tr><td>${esc(enchSlot(e.slot))}</td><td>${e.items.filter((x) => x.t === 'item' || x.t === 'spell').slice(0, 1).map((x) => `<a href="${WHL(x.t + '=' + x.id)}" target="_blank" rel="noopener">${esc(x.n)}</a>`).join('')}</td><td>${e.src.map(srcHtml).join(' / ')}</td></tr>`).join('')}</table></div></section>` : '';
-  $('view').innerHTML = `<div class="doll">
-    <div class="col left">${LEFT.map((k) => slotCard(k)).join('')}</div>
-    ${center}
-    <div class="col right">${RIGHT.map((k) => (Array.isArray(k) ? slotCard(k[0], k[1]) : slotCard(k))).join('')}</div>
-    <div class="weapons">${WEAP.map((k) => slotCard(k)).join('')}</div>
-  </div>${ench}`;
+  const col = (list) => list.map((k) => (k === null ? '<div class="gap"></div>' : Array.isArray(k) ? slotCard(k[0], k[1]) : slotCard(k))).join('');
+  $('view').innerHTML = `<div class="doll"><div class="col left">${col(LEFT)}</div>${center}<div class="col right">${col(RIGHT)}</div></div>${ench}`;
 }
 
-// ---------- 던전별 ----------
-function renderDungeon() {
-  const dz = new Map();   // 던전 → 구역 → 보스 → [아이템]
-  const rest = new Map(); // 얻는 길 → [아이템]
-  for (const [id, c] of CTX) {
-    if (c.tier > S.tier) continue;
-    const e = { id: +id, slot: c.slot, tier: c.tier, side: c.side };
-    const dun = c.srcs.filter((s) => s.kind === 'dungeon' && s.zone != null);
-    if (dun.length) {
-      for (const s of dun) {
-        const z = dz.get(s.zone) || new Map(); dz.set(s.zone, z);
-        const w = z.get(s.wing || '') || new Map(); z.set(s.wing || '', w);
-        const boss = s.boss != null ? (D.bosses[s.boss] || '') : plain(where({ ...s, zone: s.zone })).split(' · ').slice(1).join(' · ');
-        const list = w.get(boss) || []; w.set(boss, list); list.push(e);
-      }
-    } else {
-      const kind = (c.srcs[0] || {}).kind || 'other';
-      const list = rest.get(kind) || []; rest.set(kind, list);
-      list.push({ ...e, from: c.srcs.map((s) => sideTag(s.side) + where(s)).join(' / ') });
+// ---------- 파밍 표(얻는 곳별) ----------
+function farmEntries() {
+  // BiS칸 = 장비칸 그대로 · 좋음까지/전부 = 그 등급까지의 대안도
+  const out = new Map();
+  for (const s of dollSlots()) {
+    const c = CTX.get(s.id);
+    const e = out.get(s.id);
+    if (e) { e.slot += ' · ' + s.label; continue; }
+    out.set(s.id, { id: s.id, slot: s.label, tier: c ? c.tier : 1, side: c ? c.side : '', srcs: c ? c.srcs : [], doll: true });
+  }
+  if (S.tier > 1) for (const [id, c] of CTX) if (c.tier <= S.tier && !out.has(id)) out.set(id, { id, slot: c.slot, tier: c.tier, side: c.side, srcs: c.srcs });
+  return [...out.values()];
+}
+function renderFarm() {
+  const groups = new Map(); // 열쇠 → {kind, title, sub, rows}
+  const add = (key, base, row) => { const g = groups.get(key) || { ...base, rows: [] }; groups.set(key, g); if (!g.rows.some((r) => r.id === row.id)) g.rows.push(row); };
+  const entries = farmEntries();
+  for (const e of entries) {
+    const dun = e.srcs.filter((s) => s.kind === 'dungeon' && s.zone != null);
+    if (dun.length) for (const s of dun) {
+      const p = parts(s);
+      add(`z${s.zone}`, { kind: 'dungeon', title: esc((D.zones[s.zone] || {}).n || '?'), sub: (D.zones[s.zone] || {}).kind === 'raid' ? '공격대' : '던전' },
+        { ...e, w: p.slice(1).join(' · ') || '여러 곳', wing: s.wing || '' });
+    }
+    else {
+      const k = kindOf(e.srcs[0]);
+      add(k, { kind: k, title: KIND[k], sub: '' }, { ...e, w: e.srcs.map((s) => sideTag(s.side) + where(s)).join(' / ') || KIND[k] });
     }
   }
-  const di = (e) => { const it = item(e.id); return `<div class="di" data-tip="${e.id}"><span class="ic" style="${icStyle(it, 'medium')}"></span>
-    <span class="nm">${sideTag(e.side)}<a class="q${it.q ?? 1}" href="${WHL('item=' + e.id)}" target="_blank" rel="noopener">${esc(it.n)}</a></span><span class="sl">${esc(e.slot)}<span class="mini t${e.tier}" title="${TIER[e.tier]}"></span></span>${e.from ? `<span class="from">${e.from}</span>` : ''}</div>`; };
-  const byTier = (a, b) => a.tier - b.tier;
-  const count = (z) => [...z.values()].reduce((a, w) => a + [...w.values()].reduce((x, l) => x + l.length, 0), 0);
-  const WING_ORDER = ['정문', '후문', '하층', '상층', '동쪽', '서쪽', '북쪽', ''];
-  const boxes = [...dz].sort((a, b) => count(b[1]) - count(a[1])).map(([zid, wings]) => `<section class="dbox"><h3>${esc((D.zones[zid] || {}).n || '?')}<span class="cnt">${count(wings)}개</span></h3>${
-    [...wings].sort((a, b) => WING_ORDER.indexOf(a[0]) - WING_ORDER.indexOf(b[0])).map(([w, bosses]) => `${w ? `<div class="wing">${esc(w)}</div>` : ''}${
-      [...bosses].sort((a, b) => b[1].length - a[1].length).map(([boss, list]) => `<div class="boss">${esc(boss || '여러 곳')}</div>${list.sort(byTier).map(di).join('')}`).join('')}`).join('')}</section>`).join('');
-  const restHtml = ['craft', 'quest', 'rep', 'vendor', 'world', 'other'].filter((k) => rest.has(k)).map((k) =>
-    `<section class="dbox"><h3>${KIND[k]}<span class="cnt">${rest.get(k).length}개</span></h3>${rest.get(k).sort(byTier).map(di).join('')}</section>`).join('');
-  $('view').innerHTML = (boxes ? `<div class="dg">${boxes}</div>` : '<div class="empty-msg">이 등급에 던전 아이템이 없습니다.</div>') +
-    (restHtml ? `<div class="sec-title">던전 밖에서 얻는 것</div><div class="dg">${restHtml}</div>` : '');
+  const left = (g) => g.rows.filter((r) => !GOT.has(r.id)).length;
+  const list = [...groups.values()].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || left(b) - left(a) || b.rows.length - a.rows.length);
+  const firstOf = {};
+  for (const g of list) if (!firstOf[g.kind]) firstOf[g.kind] = g;
+  const fr = (r) => { const it = item(r.id); return `<div class="fr${GOT.has(r.id) ? ' got' : ''}" data-tip="${r.id}">
+    <input type="checkbox" data-got="${r.id}" ${GOT.has(r.id) ? 'checked' : ''} aria-label="${esc(it.n)} 얻음">
+    <span class="ic" style="${icStyle(it, 'medium')}"></span><span class="sl">${esc(r.slot)}</span>
+    <span><span class="nm">${sideTag(r.side)}<a class="q${it.q ?? 1}" href="${WHL('item=' + r.id)}" target="_blank" rel="noopener">${esc(it.n)}</a>${S.tier > 1 ? `<span class="mini t${r.tier}">${TIER[r.tier]}</span>` : ''}</span>
+    <span class="w"><span class="slm">${esc(r.slot)} · </span>${r.w}</span></span></div>`; };
+  const html = list.map((g) => {
+    const rows = g.kind === 'dungeon' ? g.rows.sort((a, b) => WING_ORDER.indexOf(a.wing) - WING_ORDER.indexOf(b.wing) || a.tier - b.tier) : g.rows.sort((a, b) => a.tier - b.tier || plain(a.w).localeCompare(plain(b.w), 'ko')); // 같은 상인·같은 퀘스트 줄끼리 붙게
+    const l = left(g);
+    return `<section class="fg"${firstOf[g.kind] === g ? ` id="g-${g.kind}"` : ''}><div class="fg-h"><span class="dot" style="background:${kc(g.kind)}"></span><h3>${g.title}</h3><span class="sub">${g.sub}</span><span class="left">${l ? `${l}개 남음` : '다 얻음'}</span></div>${rows.map(fr).join('')}</section>`;
+  }).join('');
+  const dollIds = dollSlots().map((s) => s.id);
+  const gotN = dollSlots().filter((s) => GOT.has(s.id)).length;
+  $('view').innerHTML = `<div class="farm-head"><span>BiS칸 얻음 <b>${gotN}</b> / ${dollIds.length}</span>
+    <span class="seg" role="group" aria-label="등급"><button type="button" data-tier="1" aria-pressed="${S.tier === 1}">BiS칸만</button><button type="button" data-tier="2" aria-pressed="${S.tier === 2}">좋음까지</button><button type="button" data-tier="4" aria-pressed="${S.tier === 4}">전부</button></span>
+    <span>얻은 것을 체크 = 이 브라우저에 저장(전문화를 바꿔도 같은 아이템은 체크 그대로)</span>
+    ${GOT.size ? '<button type="button" class="clear" data-clear="1">체크 모두 지우기</button>' : ''}</div>
+    ${html ? `<div class="fg-wrap">${html}</div>` : '<div class="empty-msg">이 가이드에는 장비 목록이 없습니다.</div>'}`;
 }
 
 // ---------- 툴팁 카드 ----------
 // 능력치 = 와우헤드 한국어 툴팁 자료(CORS 허용) · 받은 html 은 표·글자 태그만 남기고 다시 만든다
+//   판매 가격·획득처 줄은 빼고(맨 위 「어디서」가 대신) 드랍 확률만 받아 둔다
 const TT = new Map();
 const KEEP = new Set(['TABLE', 'TBODY', 'TR', 'TD', 'TH', 'B', 'SPAN', 'BR', 'DIV', 'SMALL', 'I', 'EM', 'STRONG', 'A', 'UL', 'LI']);
 function clean(html, name) {
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
   const out = document.createElement('div');
+  let drop = '';
   const walk = (src, dst) => {
     for (const n of src.childNodes) {
       if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.textContent)); continue; }
       if (n.nodeType !== 1) continue;
+      const cl = n.getAttribute('class') || '';
+      if (/whtt-dropchance/.test(cl)) { drop = (n.textContent.match(/([\d.]+)\s*%/) || [])[1] || ''; continue; }
+      if (/whtt-sellprice|whtt-extra/.test(cl)) continue;
       if (/display:\s*none/i.test(n.getAttribute('style') || '')) continue;
       if (!KEEP.has(n.tagName)) { walk(n, dst); continue; }
       const e = document.createElement(n.tagName === 'A' ? 'SPAN' : n.tagName);
-      const cls = (n.getAttribute('class') || '').split(/\s+/).filter((c) => /^(q\d?|money(gold|silver|copper))$/.test(c));
+      const cls = cl.split(/\s+/).filter((c) => /^q\d?$/.test(c));
       if (cls.length) e.className = cls.join(' ');
       walk(n, e);
       dst.appendChild(e);
@@ -453,23 +516,36 @@ function clean(html, name) {
   // 포에버에 한글 이름이 없으면 「[영문]」 → 우리 이름(클래식 한글)으로
   const b = out.querySelector('b');
   if (b && /^\[.*\]$/.test(b.textContent.trim()) && name) b.textContent = name;
-  return out.innerHTML;
+  // 끝에 남은 빈 줄바꿈 정리
+  return { html: out.innerHTML.replace(/(<br>\s*)+(<\/td>)/g, '$2'), drop };
 }
 const ttLoad = (id) => {
   if (!TT.has(id)) TT.set(id, fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}?locale=1`).then((r) => (r.ok ? r.json() : null))
-    .then((j) => (j && j.tooltip ? clean(j.tooltip, item(id).n) : '')).catch(() => ''));
+    .then((j) => (j && j.tooltip ? clean(j.tooltip, item(id).n) : null)).catch(() => null));
   return TT.get(id);
 };
 const tip = $('tip');
 const touch = matchMedia('(hover: none)').matches;
 let tipFor = null, tipEl = null, tipTimer = 0;
-function tipBody(id, stats) {
+function tipBody(id, w) {
   const it = item(id);
   const c = CTX.get(id);
-  const get = c && c.srcs.length ? `<div class="get"><h4>얻는 곳</h4>${c.srcs.map((s) => `<div class="w">${srcLine(s)}</div>`).join('')}</div>` : '';
-  const foot = c ? `<div class="foot"><span class="tier t${c.tier}">${TIER[c.tier]}</span>${esc(guideName(S.g))} · ${esc(c.slot)}${c.note ? ' · ' + esc(c.note) : ''}</div>` : '';
-  return `<button type="button" class="x" aria-label="닫기">×</button><div class="hd"><span class="ic" style="${icStyle(it)}"></span>
-    <div class="wh">${stats ?? `<b class="q${it.q ?? 1}">${esc(it.n)}</b><div class="wait">능력치 불러오는 중…</div>`}</div></div>${get}${foot}
+  const from = c && c.srcs.length ? c.srcs.slice(0, 2).map((s, i) => {
+    const k = kindOf(s);
+    const drop = i === 0 && k === 'dungeon' && w && w.drop ? ` · 드랍 ${(+w.drop).toFixed(1)}%` : '';
+    return `<div class="from" style="--kc:${kc(k)}"><div class="kk">${KIND[k]}${drop}</div><div class="ww">${sideTag(s.side)}${where(s, '<span class="gt">›</span>')}</div></div>`;
+  }).join('') : '';
+  let foot = '';
+  if (c) {
+    const cats = S.g.builds[S.b].slots[c.slotKey] || [];
+    const bisRow = cats.flatMap((x) => x.rows).find((r) => r.tier === 1);
+    const bis = bisRow && bisRow.items[0].id !== id && !bisRow.items.some((x) => x.id === id) ? bisRow.items[0].id : null;
+    const bisK = bis ? KIND[mainKind(bis)] : '';
+    foot = `<div class="foot"><span class="tier t${c.tier}">${TIER[c.tier]}</span><span>${esc(guideName(S.g))} ${esc(c.slot)} ${c.rank}순위${c.note ? ' · ' + esc(c.note) : ''}${
+      bis ? ` · BiS = <span class="q${item(bis).q ?? 1}">${esc(item(bis).n)}</span> (${bisK})` : ''}</span></div>`;
+  }
+  return `<button type="button" class="x" aria-label="닫기">×</button>${from}<div class="hd"><span class="ic" style="${icStyle(it)}"></span>
+    <div class="wh">${w ? w.html : `<b class="q${it.q ?? 1}">${esc(it.n)}</b><div class="wait">${w === null ? '능력치를 불러오지 못했습니다' : '능력치 불러오는 중…'}</div>`}</div></div>${foot}
     <a class="open" href="${WHL('item=' + id)}" target="_blank" rel="noopener">와우헤드에서 보기 ↗</a>`;
 }
 function place() {
@@ -485,11 +561,11 @@ function place() {
 function showTip(el) {
   const id = +el.dataset.tip;
   tipFor = id; tipEl = el;
-  tip.innerHTML = tipBody(id, null);
+  tip.innerHTML = tipBody(id, undefined);
   tip.classList.add('on');
   if (touch) $('sheetBg').classList.add('on');
   place();
-  ttLoad(id).then((html) => { if (tipFor !== id) return; tip.innerHTML = tipBody(id, html || undefined); place(); });
+  ttLoad(id).then((w) => { if (tipFor !== id) return; tip.innerHTML = tipBody(id, w); place(); });
 }
 function hideTip() { tipFor = null; tipEl = null; tip.classList.remove('on'); $('sheetBg').classList.remove('on'); }
 if (!touch) {
@@ -502,37 +578,53 @@ if (!touch) {
   });
   addEventListener('scroll', hideTip, { passive: true });
 }
-// 휴대폰 = 순위·던전 목록의 아이템을 누르면 아래에서 카드(이름 링크 대신) · 장비칸은 부위 고르기
+// 휴대폰 = 순위·파밍 표의 아이템을 누르면 아래에서 카드(체크 칸은 그대로 체크) · 장비칸은 부위 고르기
 document.addEventListener('click', (ev) => {
   if (!touch) return;
   if (ev.target.closest('#tip .x') || ev.target.closest('#sheetBg')) { hideTip(); return; }
-  const el = ev.target.closest('.row [data-tip], .di[data-tip]');
+  if (ev.target.closest('input')) return;
+  const el = ev.target.closest('.rk [data-tip], .fr[data-tip]');
   if (!el) return;
   ev.preventDefault(); ev.stopPropagation();
   showTip(el);
 }, true);
 
 // ---------- 그리기 · 고르기 ----------
-function scrollToList() { if (window.innerWidth <= 960) document.querySelector('.center')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function scrollToList() { if (window.innerWidth <= 980) document.querySelector('.center')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function render() {
   hideTip();
   renderPicker();
   buildCtx(S.g.builds[S.b]);
-  if (S.view === 'doll') renderDoll(); else renderDungeon();
+  renderSum();
+  if (S.view === 'doll') renderDoll(); else renderFarm();
   writeUrl();
 }
+document.addEventListener('change', (ev) => {
+  const c = ev.target.closest('input[data-got]');
+  if (!c) return;
+  const id = +c.dataset.got;
+  if (c.checked) GOT.add(id); else GOT.delete(id);
+  saveGot();
+  const y = scrollY;
+  renderFarm();
+  scrollTo(0, y);
+});
 document.addEventListener('click', (ev) => {
   const t = ev.target.closest('button');
   if (!t || t.closest('#tip')) return;
+  let jump = '';
   if (t.dataset.cls) { S.g = D.guides.filter((x) => x.cls === t.dataset.cls).sort((a, b) => SPEC_ORDER.indexOf(a.spec) - SPEC_ORDER.indexOf(b.spec))[0]; S.b = 0; }
   else if (t.dataset.g) { S.g = D.guides.find((x) => x.id === t.dataset.g); S.b = 0; }
   else if (t.dataset.b != null) S.b = +t.dataset.b;
   else if (t.dataset.view) S.view = t.dataset.view;
   else if (t.dataset.tier) S.tier = +t.dataset.tier;
+  else if (t.dataset.jump) { S.view = 'farm'; jump = t.dataset.jump; }
+  else if (t.dataset.clear) { if (!confirm('파밍 표의 체크를 모두 지울까요? (모든 전문화 공통)')) return; GOT.clear(); saveGot(); }
   else if (t.dataset.slot) S.slot = t.dataset.slot;
   else return;
   render();
   if (t.dataset.slot) scrollToList();
+  if (jump) document.getElementById(`g-${jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') hideTip(); });
 
