@@ -30,8 +30,13 @@ const untranslated = (n) => !n || /^\[.*\]$/.test(n) || !/[가-힣]/.test(n);
 async function lookup(type, id, en) {
   let j = await tip('forever', type, id);
   let name = j?.name;
-  if (untranslated(name)) { const c = await tip('classic', type, id); if (c && !untranslated(c.name)) { name = c.name; j = { ...c, quality: j?.quality ?? c.quality, icon: j?.icon || c.icon }; } }
-  const v = { ko: untranslated(name) ? '' : name, en };
+  // 포에버에 한글이 없으면 클래식 → 불타는 성전(옛 퀘스트 한글 이름이 여기에 남아 있다)
+  for (const env of ['classic', 'tbc']) {
+    if (!untranslated(name)) break;
+    const c = await tip(env, type, id);
+    if (c && !untranslated(c.name)) { name = c.name; j = { ...c, quality: j?.quality ?? c.quality, icon: j?.icon || c.icon }; }
+  }
+  const v = { ko: untranslated(name) ? '' : name, en, tried: 2 };
   if (type === 'item') { v.q = j?.quality ?? null; v.icon = j?.icon || ''; }
   if (type === 'zone') {
     const t = strip(j?.tooltip);
@@ -47,7 +52,8 @@ const want = new Map();
 for (const g of raw.guides) for (const t of g.tables) for (const row of t.rows) for (const c of row.slice(1)) if (Array.isArray(c))
   for (const p of c) for (const e of p.ents) { const k = `${e.type}:${e.id}`; if (!want.has(k)) want.set(k, e); }
 // 지역 링크가 없는 던전 글자도 이름표가 필요하다 — 가이드에 한 번이라도 링크로 나온 지역이면 이름으로 찾는다
-const todo = [...want].filter(([k]) => !names[k]);
+// 한글이 없던 것은 받는 곳을 늘린 판(tried 2)으로 한 번 더
+const todo = [...want].filter(([k]) => !names[k] || (!names[k].ko && (names[k].tried || 0) < 2));
 console.log(`names: have ${Object.keys(names).length} · new ${todo.length}`);
 for (let i = 0; i < todo.length; i += 8) {
   await Promise.all(todo.slice(i, i + 8).map(async ([k, e]) => { names[k] = await lookup(e.type, e.id, e.name); }));
@@ -127,6 +133,22 @@ const TEXT_ZONE = [ // 링크 없이 글자로만 쓴 던전 → [지역 영문,
 ];
 const WING_WORD = [[/\blive\b/i, '정문'], [/\bundead\b|\bud\b/i, '후문'], [/\bupper\b/i, '상층'], [/\blower\b/i, '하층'], [/\bwest\b/i, '서쪽'], [/\beast\b/i, '동쪽'], [/\bnorth\b/i, '북쪽']];
 const TEXT_KO = [
+  // 가이드 글에 섞인 영문 — 세력(띄어쓰기 없이 붙은 「ExaltedFrostwolf」 「VendorExalted」 꼴 먼저 떼기) · 지역 · 직업 · 자주 나오는 말
+  [/(Exalted|Revered|Honored|Friendly)(?=[A-Z])/g, '$1 / '], [/([a-z])(Exalted|Revered|Honored|Friendly)\b/g, '$1 $2'],
+  [/Stormpike Guard/g, '스톰파이크 경비대'], [/Frostwolf Clan/g, '서리늑대 부족'], [/The League of Arathor|League of Arathor/g, '아라소르 연맹'], [/The Defilers/g, '포세이큰 파멸단'],
+  [/Silverwing Sentinels/g, '은빛날개 파수대'], [/Warsong Outriders/g, '전쟁노래 정찰대'], [/Argent Dawn/g, '은빛 여명회'], [/Cenarion Circle/g, '세나리온 의회'], [/Timbermaw Hold/g, '나무구렁 요새'],
+  [/Western Plaguelands/g, '서부 역병지대'], [/Eastern Plaguelands/g, '동부 역병지대'], [/Mount Hyjal/g, '하이잘 산'], [/\bHyjal\b/g, '하이잘'], [/\bAzshara\b/g, '아즈샤라'],
+  [/Un'Goro Crater/g, '운고로 분화구'], [/Sunken Temple/g, '아탈학카르 신전'], [/Blackmaw Hold/g, '검은아귀 요새'], [/(The )?Shaper's Terrace/g, '조형자의 단상'], [/\bSilithus\b/g, '실리더스'], [/\bWinterspring\b/g, '여명의 설원'],
+  [/\bMaraudon\b/g, '마라우돈'], [/\bUldaman\b/g, '울다만'], [/\bGnomeregan\b/g, '놈리건'], [/\bFeralas\b/g, '페랄라스'], [/Thousand Needles/g, '버섯구름 봉우리'], [/Border of /g, '경계: '],
+  [/Upper Black Rock Spire/g, '검은바위 첨탑 상층'], [/\bStrat\b/g, '스트라솔름'],
+  [/\bWarrior\b/g, '전사'], [/\bPaladin\b/g, '성기사'], [/\bMage\b/g, '마법사'], [/\bHunter\b/g, '사냥꾼'], [/\bDruid\b/g, '드루이드'], [/\bPriest\b/g, '사제'], [/\bRogue\b/g, '도적'], [/\bShaman\b/g, '주술사'], [/\bWarlock\b/g, '흑마법사'],
+  [/Multiple bosses insides?|Several bosses|Various Bosses|Multiple Bosses/gi, '여러 보스'], [/Multiple Enemies,?/g, '여러 적'], [/Final Boss of/g, '마지막 보스:'],
+  [/Undermine Trader/g, '언더마인 상인'], [/Gordok Tribute|Tribute (Chest|Cache)/g, '공물 상자'], [/Tribute run/g, '공물 런'], [/\bTribute\b/g, '공물'], [/Darkmoon Faire Tickets/g, '다크문 축제 상품권'], [/Darkmoon Faire/g, '다크문 축제'],
+  [/Secret Safe/g, '비밀 금고'], [/Dark Coffer/g, '어둠의 금고'], [/Enchanters Only/g, '마법부여사 전용'], [/Honor Points/g, '명예 점수'], [/\bArena\b/g, '투기장'], [/\bBalcony\b/g, '발코니'],
+  [/Legashi demons/g, '레가시 악마'], [/\bDungeon\b/g, '던전'], [/\bRandom\b/g, '무작위'], [/\bRare\b/g, '희귀'], [/Part of the /g, ''], [/End of /g, '마지막: '], [/(Quest|Questline)\s*chain/gi, '$1'], [/questline/g, 'Questline'],
+  [/Not Currently Available/gi, '지금은 얻을 수 없음'], [/(T[\d.]+ )?(Set )?Summon Item Required/g, '$1소환 아이템 필요'], [/(T[\d.]+ )(Set )?Summon/g, '$1소환'],
+  [/\b(Only|only)\b/g, '전용'], [/\bBOP\b|Bind on Pickup/g, '획득 시 귀속'], [/\bBoe\b/g, '착용 시 귀속'], [/\btrash\b/g, '일반몹'], [/\band\b/g, '·'],
+  [/\bVendors?\b(?!:)/g, ' 상인'], [/\bfor (\d)/g, '$1'],
   [/World Drop\s*\(Bind on Equip\)|Random World Drop|BoE world drop|World Drop - BoE|World BoE|World BOE|World Drop|World drop/g, '필드 드랍'],
   [/Zone Drop/g, '지역 드랍'], [/Trash BoE/g, '일반몹 드랍'], [/\bTrash\b/g, '일반몹'], [/\bDrop\b/g, '드랍'],
   [/Bind on Equip|\bBoE\b|\bBOE\b/g, '착용 시 귀속'], [/Black Market/g, '암시장'],
@@ -144,10 +166,20 @@ const TEXT_KO = [
   [/Leatherworking/g, '가죽세공'], [/Tailoring/g, '재봉술'], [/Blacksmithing/g, '대장기술'], [/Engineering/g, '기계공학'], [/Alchemy/g, '연금술'], [/Enchanting/g, '마법부여'],
   [/\(Alliance\)/g, '(얼라)'], [/\(Horde\)/g, '(호드)'], [/\bAlliance\b/g, '얼라'], [/\bHorde\b/g, '호드'], [/\bor\b/g, '또는'], [/\bPvP\b/g, 'PvP'], [/^Unknown$/g, '미상'], [/\bin\b/g, '·'],
 ];
-const ko = (s) => TEXT_KO.reduce((a, [re, t]) => a.replace(re, t), s);
+// 뒷정리 = 「상인계급」 「착용 시 귀속 from」 · 빈 괄호 · 겹친 띄어쓰기
+const ko = (s) => TEXT_KO.reduce((a, [re, t]) => a.replace(re, t), s).replace(/상인계급\s*/g, '상인 · 계급 ').replace(/\s+from\b/g, '').replace(/\(\s*(Upper|Lower)?\s*\)/g, '').replace(/\s{2,}/g, ' ');
 // 세력 = 와우헤드에 한글 이름이 없다 → 오리지널 세력만 한글 클라 이름으로
 const FACTION_KO = { 529: '은빛 여명회', 576: '나무구렁 요새', 609: '세나리온 의회', 729: '서리늑대 부족', 730: '스톰파이크 경비대', 509: '아라소르 연맹', 510: '포세이큰 파멸단', 889: '전쟁노래 정찰대', 890: '은빛날개 파수대' };
-const nm = (e) => { if (e.type === 'faction' && FACTION_KO[e.id]) return FACTION_KO[e.id]; const v = names[`${e.type}:${e.id}`]; return (v && v.ko) || (v && v.en) || e.name; };
+// 같은 영문 이름의 다른 번호(포에버가 옛 퀘스트를 새 번호로 복사)에 한글이 있으면 그 이름 · 그래도 없으면 손으로 옮긴 표(bis-ko-extra.json)
+const EXTRA = JSON.parse(fs.readFileSync(new URL('../bis-ko-extra.json', import.meta.url), 'utf8'));
+const koByEn = new Map();
+for (const [k, v] of Object.entries(names)) if (v.ko && v.en) koByEn.set(`${k.split(':')[0]}:${v.en.toLowerCase()}`, v.ko);
+const nm = (e) => {
+  if (e.type === 'faction' && FACTION_KO[e.id]) return FACTION_KO[e.id];
+  const v = names[`${e.type}:${e.id}`];
+  const en = (v && v.en) || e.name || '';
+  return (v && v.ko) || koByEn.get(`${e.type}:${en.toLowerCase()}`) || EXTRA[`${e.type}:${e.id}`] || EXTRA[`${e.type}:${en}`] || en;
+};
 
 // 한 조각(진영 하나) → 화면 글 + 분류
 function source(part) {
@@ -181,7 +213,8 @@ function source(part) {
   else if (ents.some((e) => e.type === 'quest') || /quest|^T[\d.]+$|tier [\d.]+/i.test(plain.trim())) kind = 'quest';
   else if (ents.some((e) => e.type === 'currency') || /vendor|sold by|black market|undermine/i.test(plain)) kind = 'vendor';
   else if (/world|zone drop|boe/i.test(plain)) kind = 'world';
-  const r = { side: part.side || '', html, kind };
+  // 얼라·호드 판 퀘스트가 같은 이름이면 「X & X」 → X 하나
+  const r = { side: part.side || '', html: html.replace(/(<a [^>]*>([^<]*)<\/a>)\s*(&amp;|&|\/|또는|·)\s*<a [^>]*>\2<\/a>/g, '$1'), kind };
   if (zone) { r.zone = zone; if (wing) r.wing = wing; if (boss) r.boss = boss.id; else if (/trash/i.test(plain)) r.boss = 0; }
   return r;
 }
@@ -249,10 +282,10 @@ for (const pg of prev?.guides || []) if (!guides.some((g) => g.id === pg.id) && 
 const used = {};
 const zonesUsed = {};
 const json = JSON.stringify(guides).replace(/"doll":\{[^}]*\}/g, (m) => m.replace(/(\d{3,})/g, '"id":$1'));
-for (const m of json.matchAll(/"id":(\d+)/g)) { const v = names[`item:${m[1]}`]; if (v) used[m[1]] = { n: v.ko || v.en, en: v.en, q: v.q, icon: v.icon }; }
+for (const m of json.matchAll(/"id":(\d+)/g)) { const v = names[`item:${m[1]}`]; if (v) used[m[1]] = { n: nm({ type: "item", id: +m[1] }), en: v.en, q: v.q, icon: v.icon }; }
 for (const m of json.matchAll(/"zone":(\d+)/g)) { const v = names[`zone:${m[1]}`]; if (v) zonesUsed[m[1]] = { n: v.ko || v.en, kind: v.kind }; }
 const bosses = {};
-for (const m of json.matchAll(/"boss":(\d+)/g)) { const v = names[`npc:${m[1]}`]; if (v) bosses[m[1]] = v.ko || v.en; }
+for (const m of json.matchAll(/"boss":(\d+)/g)) { const v = names[`npc:${m[1]}`]; if (v) bosses[m[1]] = nm({ type: "npc", id: +m[1] }); }
 
 const body = { guides, items: used, zones: zonesUsed, bosses, failed: raw.failed };
 if (prev && JSON.stringify({ guides: prev.guides, items: prev.items, zones: prev.zones, bosses: prev.bosses, failed: prev.failed }) === JSON.stringify(body)) {
