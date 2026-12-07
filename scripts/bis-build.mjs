@@ -1,0 +1,263 @@
+// BiS 2단계 — 와우헤드 가이드 표를 화면용 자료로 만든다.
+//  · 이름 = 와우헤드 한국어(포에버 → 클래식 → 가이드 영문 순) · 받은 이름은 docs/data/bis-names.json 에 쌓아 두고 새 것만 받는다
+//  · 등급 = 가이드 글자(BiS · Great · Good · Option …)를 네 단계로 · 나머지 글자(Technical · vs Undead …)는 꼬리표
+//  · 던전 = 와우헤드 지역 정보의 「유형: 던전·공격대」 또는 「위치:」(인스턴스) · 링크 없는 「(Scholomance)」 꼴 글자도 알아본다
+//  · 가이드 내용이 그대로면 bis.json 을 바꾸지 않는다(커밋 없음)
+// 사용: node scripts/bis-build.mjs <bis-raw.json> <docs/data 폴더>
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [rawFile, dataDir] = process.argv.slice(2);
+const raw = JSON.parse(fs.readFileSync(rawFile, 'utf8'));
+const namesFile = path.join(dataDir, 'bis-names.json');
+const names = fs.existsSync(namesFile) ? JSON.parse(fs.readFileSync(namesFile, 'utf8')) : {};
+const WINGS = JSON.parse(fs.readFileSync(new URL('../bis-wings.json', import.meta.url), 'utf8'));
+
+// ---------- 한글 이름 받기 ----------
+const strip = (h) => (h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+async function tip(env, type, id) {
+  for (let a = 0; a < 3; a++) {
+    try {
+      const r = await fetch(`https://nether.wowhead.com/${env}/tooltip/${type}/${id}?locale=1`, { headers: { 'User-Agent': 'forever-dps (github.com/cbj-dev/forever-dps)' } });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('http ' + r.status);
+      return await r.json();
+    } catch (e) { await new Promise((s) => setTimeout(s, 1000 * (a + 1))); }
+  }
+  return null;
+}
+const untranslated = (n) => !n || /^\[.*\]$/.test(n) || !/[가-힣]/.test(n);
+async function lookup(type, id, en) {
+  let j = await tip('forever', type, id);
+  let name = j?.name;
+  if (untranslated(name)) { const c = await tip('classic', type, id); if (c && !untranslated(c.name)) { name = c.name; j = { ...c, quality: j?.quality ?? c.quality, icon: j?.icon || c.icon }; } }
+  const v = { ko: untranslated(name) ? '' : name, en };
+  if (type === 'item') { v.q = j?.quality ?? null; v.icon = j?.icon || ''; }
+  if (type === 'zone') {
+    const t = strip(j?.tooltip);
+    v.kind = /유형:\s*공격대/.test(t) ? 'raid' : /유형:\s*던전/.test(t) || (/위치:/.test(t) && !/유형:\s*(도시|전장)/.test(t)) ? 'dungeon' : 'world';
+  }
+  return v;
+}
+
+// 가이드 글에 덜 그려진 「npc=9816]」 꼴 = 링크로 되살린다
+for (const g of raw.guides) for (const t of g.tables) for (const row of t.rows) for (const c of row.slice(1)) if (Array.isArray(c))
+  for (const p of c) p.text = p.text.replace(/\[?(npc|zone|item|quest)=(\d+)\]?/g, (m, type, id) => { p.ents.push({ type, id: +id, name: '' }); return `{${p.ents.length - 1}}`; });
+const want = new Map();
+for (const g of raw.guides) for (const t of g.tables) for (const row of t.rows) for (const c of row.slice(1)) if (Array.isArray(c))
+  for (const p of c) for (const e of p.ents) { const k = `${e.type}:${e.id}`; if (!want.has(k)) want.set(k, e); }
+// 지역 링크가 없는 던전 글자도 이름표가 필요하다 — 가이드에 한 번이라도 링크로 나온 지역이면 이름으로 찾는다
+const todo = [...want].filter(([k]) => !names[k]);
+console.log(`names: have ${Object.keys(names).length} · new ${todo.length}`);
+for (let i = 0; i < todo.length; i += 8) {
+  await Promise.all(todo.slice(i, i + 8).map(async ([k, e]) => { names[k] = await lookup(e.type, e.id, e.name); }));
+  if (i % 200 === 0) console.log('  names', i, '/', todo.length);
+}
+// 영문 이름은 가이드 쪽이 최신 → 늘 덮어쓴다
+for (const [k, e] of want) if (names[k] && e.name) names[k].en = e.name;
+fs.mkdirSync(dataDir, { recursive: true });
+fs.writeFileSync(namesFile, JSON.stringify(Object.fromEntries(Object.entries(names).sort()), null, 0).replace(/},"/g, '},\n"'));
+
+// ---------- 등급 ----------
+const NOTE_KO = [
+  [/technical and realistic/i, '이론·현실 모두'], [/technical/i, '이론상'], [/realistic/i, '현실적'],
+  [/pure single target/i, '순수 단일'], [/when aoe involved|aoe tanking|aoe|option for aoe/i, '광역'],
+  [/(vs|against|agaisnt) undead/i, '언데드 상대'], [/(vs|against|agaisnt) humanoids/i, '인간형 상대'], [/against dragonkin/i, '용족 상대'],
+  [/against naga & satyrs/i, '나가·사티로스 상대'], [/against furbolgs/i, '퍼볼그 상대'],
+  [/marsh and swamp/i, '늪지대'], [/grassland and forest/i, '초원·숲'],
+  [/defensive/i, '방어'], [/offensive/i, '공격'], [/\bhit\b/i, '적중'], [/2-set/i, '2세트'], [/\bset\b/i, '세트'], [/mp5/i, '5초당 마나'], [/\bhp\b/i, '생명력'],
+  [/on-use/i, '사용 효과'], [/proc/i, '발동'], [/passive/i, '지속'], [/situational/i, '상황'], [/alliance/i, '얼라'], [/horde/i, '호드'],
+  [/\btype\b/i, '종류'], [/shadow/i, '암흑'], [/fire/i, '화염'], [/again/i, ''],
+];
+function tierOf(label) {
+  const s = label.replace(/\s+/g, ' ').trim();
+  const l = s.toLowerCase();
+  let tier = 4;
+  if (/near bis|alternative bis/.test(l)) tier = 2;
+  else if (/\bbis\b/.test(l)) tier = 1;
+  else if (/great/.test(l)) tier = 2;
+  else if (/good|decent|okay/.test(l)) tier = 3;
+  const notes = [];
+  if (/near bis/.test(l)) notes.push('BiS 근접');
+  if (/alternative bis/.test(l)) notes.push('대안 BiS');
+  if (/situational/.test(l) && tier === 1) notes.push('상황');
+  for (const [re, ko] of NOTE_KO) if (re.test(l) && ko && !notes.includes(ko)) notes.push(ko);
+  // 「이론·현실 모두」면 이론상·현실적은 뺀다
+  const n = notes.includes('이론·현실 모두') ? notes.filter((x) => x !== '이론상' && x !== '현실적') : notes;
+  return { tier, note: n.filter((x) => x !== '상황' || tier === 1 || !/^option|optional/.test(l)).join(' · '), label: s };
+}
+
+// ---------- 부위 ----------
+function slotOf(head) {
+  const h = head.toLowerCase();
+  const table = [
+    [/head/, 'HEAD', ''], [/shoulder/, 'SHOULDER', ''], [/back|cloak/, 'BACK', ''], [/chest/, 'CHEST', ''], [/wrist/, 'WRIST', ''],
+    [/hand armor|gloves/, 'HANDS', ''], [/waist|belt/, 'WAIST', ''], [/leg armor|legs/, 'LEGS', ''], [/feet|boots/, 'FEET', ''],
+    [/neck/, 'NECK', ''], [/ring/, 'RING', ''], [/trinket/, 'TRINKET', ''],
+    [/two-handed/, 'MAIN', '양손 무기'], [/non-dagger/, 'MAIN', '주장비(단검 아님)'], [/dagger/, 'MAIN', '주장비(단검)'],
+    [/main-hand/, 'MAIN', '주장비'], [/one-handed/, 'MAIN', '한손 무기'],
+    [/off[- ]?hands?/, 'OFF', '보조장비'], [/shield/, 'OFF', '방패'],
+    [/wand/, 'RANGED', '마법봉'], [/idol/, 'RANGED', '우상'], [/libram/, 'RANGED', '성서'], [/totem/, 'RANGED', '토템'], [/relic/, 'RANGED', '성물'],
+    [/ranged/, 'RANGED', '원거리 무기'], [/weapons?/, 'MAIN', '무기'],
+  ];
+  for (const [re, slot, cat] of table) if (re.test(h)) return { slot, cat };
+  return null;
+}
+const SET_SLOT = { head: 'HEAD', neck: 'NECK', shoulders: 'SHOULDER', shoulder: 'SHOULDER', back: 'BACK', chest: 'CHEST', wrists: 'WRIST', wrist: 'WRIST', hands: 'HANDS', waist: 'WAIST', legs: 'LEGS', feet: 'FEET', 'ring 1': 'RING', 'ring 2': 'RING', ring: 'RING', 'trinket 1': 'TRINKET', 'trinket 2': 'TRINKET', trinket: 'TRINKET', 'main hand': 'MAIN', 'main-hand': 'MAIN', 'off hand': 'OFF', 'off-hand': 'OFF', ranged: 'RANGED', 'two-hand': 'MAIN', 'two hand': 'MAIN', weapon: 'MAIN', 'main hand weapon': 'MAIN', 'off hand weapon': 'OFF', relic: 'RANGED', idol: 'RANGED', libram: 'RANGED', totem: 'RANGED', wand: 'RANGED' };
+
+// ---------- 얻는 곳 ----------
+// 보스 → 던전 = 가이드에서 배운 짝(지역 링크가 같이 있던 줄) + wowsims 보스 자료
+const npcZone = new Map();
+const isDungeon = (z) => ['dungeon', 'raid'].includes(names[`zone:${z}`]?.kind);
+for (const g of raw.guides) for (const t of g.tables) for (const row of t.rows) for (const c of row.slice(1)) if (Array.isArray(c))
+  for (const p of c) { const z = p.ents.find((e) => e.type === 'zone' && isDungeon(e.id)); if (z) for (const e of p.ents) if (e.type === 'npc' && !npcZone.has(e.id)) npcZone.set(e.id, z.id); }
+try {
+  const db = await (await fetch('https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json')).json();
+  for (const n of db.npcs || []) if (n.zoneId && !npcZone.has(n.id)) npcZone.set(n.id, n.zoneId);
+  console.log('wowsims npcs', (db.npcs || []).length);
+} catch (e) { console.log('wowsims db skip', e.message); }
+const zoneByEn = new Map();
+for (const [k, v] of Object.entries(names)) if (k.startsWith('zone:') && v.en) zoneByEn.set(v.en.toLowerCase(), +k.slice(5));
+const TEXT_ZONE = [ // 링크 없이 글자로만 쓴 던전 → [지역 영문, 구역]
+  [/upper blackrock spire|\bubrs\b/i, 'Blackrock Spire', '상층'], [/lower blackrock spire|\blbrs\b/i, 'Blackrock Spire', '하층'],
+  [/blackrock depths|\bbrd\b/i, 'Blackrock Depths', ''], [/stratholme live/i, 'Stratholme', '정문'], [/stratholme undead|stratholme ud/i, 'Stratholme', '후문'],
+  [/dire maul west/i, 'Dire Maul', '서쪽'], [/dire maul east/i, 'Dire Maul', '동쪽'], [/dire maul north/i, 'Dire Maul', '북쪽'],
+  [/scholomance/i, 'Scholomance', ''], [/stratholme/i, 'Stratholme', ''], [/dire maul/i, 'Dire Maul', ''], [/blackrock spire/i, 'Blackrock Spire', ''],
+  [/maraudon/i, 'Maraudon', ''], [/zul'farrak/i, "Zul'Farrak", ''], [/atal'hakkar|sunken temple/i, "The Temple of Atal'Hakkar", ''],
+];
+const WING_WORD = [[/\blive\b/i, '정문'], [/\bundead\b|\bud\b/i, '후문'], [/\bupper\b/i, '상층'], [/\blower\b/i, '하층'], [/\bwest\b/i, '서쪽'], [/\beast\b/i, '동쪽'], [/\bnorth\b/i, '북쪽']];
+const TEXT_KO = [
+  [/World Drop\s*\(Bind on Equip\)|Random World Drop|BoE world drop|World Drop - BoE|World BoE|World BOE|World Drop|World drop/g, '필드 드랍'],
+  [/Zone Drop/g, '지역 드랍'], [/Trash BoE/g, '일반몹 드랍'], [/\bTrash\b/g, '일반몹'], [/\bDrop\b/g, '드랍'],
+  [/Bind on Equip|\bBoE\b|\bBOE\b/g, '착용 시 귀속'], [/Black Market/g, '암시장'],
+  [/Sold by/g, '판매:'], [/Crafted by/g, '제작:'], [/\bCrafted\b/g, '제작'], [/Vendor:/g, ' 상인:'], [/PvP vendor/gi, 'PvP 상인'], [/\bRank\b/g, '계급'],
+  [/Requires Exalted/g, '확고한 동맹 필요'], [/Requires Revered/g, '매우 우호적 필요'], [/Requires Honored/g, '우호적 필요'], [/Requires Friendly/g, '약간 우호적 필요'],
+  [/Exalted with/g, '확고한 동맹:'], [/Revered with/g, '매우 우호적:'], [/Honored with/g, '우호적:'], [/Friendly with/g, '약간 우호적:'],
+  [/\bExalted\b/g, '확고한 동맹'], [/\bRevered\b/g, '매우 우호적'], [/\bHonored\b/g, '우호적'], [/\bFriendly\b/g, '약간 우호적'],
+  [/Tier ([\d.]+) (Questline|Quest Chain|Quest)/g, 'T$1 연계 퀘스트'], [/T([\d.]+) (Questline|Quest Chain|Quest)/g, 'T$1 연계 퀘스트'], [/Tier ([\d.]+)/g, 'T$1'],
+  [/Questline|Quest Chain/g, '연계 퀘스트'], [/Class Quest/g, '직업 퀘스트'], [/\bQuest\b/g, '퀘스트'],
+  [/Warsong Gulch/g, '전쟁노래 협곡'], [/Arathi Basin/g, '아라시 분지'], [/Alterac Valley/g, '알터랙 계곡'], [/Reputation/g, '평판'],
+  [/Upper Blackrock Spire|\bUBRS\b/g, '검은바위 첨탑 상층'], [/Lower Blackrock Spire|\bLBRS\b/g, '검은바위 첨탑 하층'], [/Blackrock Depths|\bBRD\b/g, '검은바위 나락'],
+  [/Multiple (\S+) Bosses/g, '$1 여러 보스'], [/All Lower (.+?) Bosses/g, '$1 하층 모든 보스'],
+  [/Scholomance/g, '스칼로맨스'], [/Stratholme/g, '스트라솔름'], [/Dire Maul/g, '혈투의 전장'], [/Blackrock Spire/g, '검은바위 첨탑'],
+  [/\bLive\b/g, '정문'], [/\bUndead\b/g, '후문'], [/\bWest\b/g, '서쪽'], [/\bEast\b/g, '동쪽'], [/\bNorth\b/g, '북쪽'],
+  [/Leatherworking/g, '가죽세공'], [/Tailoring/g, '재봉술'], [/Blacksmithing/g, '대장기술'], [/Engineering/g, '기계공학'], [/Alchemy/g, '연금술'], [/Enchanting/g, '마법부여'],
+  [/\(Alliance\)/g, '(얼라)'], [/\(Horde\)/g, '(호드)'], [/\bAlliance\b/g, '얼라'], [/\bHorde\b/g, '호드'], [/\bor\b/g, '또는'], [/\bPvP\b/g, 'PvP'], [/^Unknown$/g, '미상'], [/\bin\b/g, '·'],
+];
+const ko = (s) => TEXT_KO.reduce((a, [re, t]) => a.replace(re, t), s);
+// 세력 = 와우헤드에 한글 이름이 없다 → 오리지널 세력만 한글 클라 이름으로
+const FACTION_KO = { 529: '은빛 여명회', 576: '나무구렁 요새', 609: '세나리온 의회', 729: '서리늑대 부족', 730: '스톰파이크 경비대', 509: '아라소르 연맹', 510: '포세이큰 파멸단', 889: '전쟁노래 정찰대', 890: '은빛날개 파수대' };
+const nm = (e) => { if (e.type === 'faction' && FACTION_KO[e.id]) return FACTION_KO[e.id]; const v = names[`${e.type}:${e.id}`]; return (v && v.ko) || (v && v.en) || e.name; };
+
+// 한 조각(진영 하나) → 화면 글 + 분류
+function source(part) {
+  let text = part.text;
+  const ents = part.ents;
+  const out = text.replace(/\{(\d+)\}/g, (m, i) => `\u0001${i}\u0002`);
+  const html = ko(out).replace(/\u0001(\d+)\u0002/g, (m, i) => {
+    const e = ents[+i];
+    if (!e) return '';
+    if (e.type === 'item') return `<a data-i="${e.id}">${esc(nm(e))}</a>`;
+    if (['npc', 'zone', 'quest', 'faction', 'object'].includes(e.type)) return `<a data-w="${e.type}=${e.id}">${esc(nm(e))}</a>`;
+    if (e.type === 'skill') return esc(ko(e.name));
+    return esc(nm(e));
+  }).replace(/\s+/g, ' ').replace(/\s+([),:])/g, '$1').trim();
+  // 분류
+  const plain = text.replace(/\{(\d+)\}/g, (m, i) => ents[+i]?.name || '');
+  let zone = null, wing = '';
+  const zEnt = ents.find((e) => e.type === 'zone' && ['dungeon', 'raid'].includes(names[`zone:${e.id}`]?.kind));
+  if (zEnt) zone = zEnt.id;
+  // 보스 짝으로 던전을 채우는 건 지역 링크가 아예 없는 줄만(「픽스 시직스 (가시덤불 골짜기)」 = 필드 상인)
+  if (!zone && !ents.some((e) => e.type === 'zone')) for (const e of ents) { const z = e.type === 'npc' && npcZone.get(e.id); if (z && isDungeon(z)) { zone = z; break; } }
+  for (const [re, en, w] of TEXT_ZONE) if (re.test(plain)) { if (!zone) zone = zoneByEn.get(en.toLowerCase()) || null; if (w && !wing) wing = w; if (zone) break; }
+  if (zone && !wing) for (const [re, w] of WING_WORD) if (re.test(plain)) { wing = w; break; }
+  const boss = ents.find((e) => e.type === 'npc');
+  const bossKo = boss ? nm(boss) : '';
+  if (zone && !wing && bossKo) wing = WINGS[bossKo] || '';
+  let kind = 'other';
+  if (zone) kind = 'dungeon';
+  else if (ents.some((e) => e.type === 'skill') || /leatherworking|tailoring|blacksmithing|engineering|alchemy|enchanting|crafted|^(pattern|plans|schematic|recipe|formula):/im.test(plain)) kind = 'craft';
+  else if (ents.some((e) => e.type === 'faction') || /exalted|revered|honored|reputation|pvp|honor/i.test(plain)) kind = 'rep';
+  else if (ents.some((e) => e.type === 'quest') || /quest|^T[\d.]+$|tier [\d.]+/i.test(plain.trim())) kind = 'quest';
+  else if (ents.some((e) => e.type === 'currency') || /vendor|sold by|black market|undermine/i.test(plain)) kind = 'vendor';
+  else if (/world|zone drop|boe/i.test(plain)) kind = 'world';
+  const r = { side: part.side || '', html, kind };
+  if (zone) { r.zone = zone; if (wing) r.wing = wing; if (boss) r.boss = boss.id; else if (/trash/i.test(plain)) r.boss = 0; }
+  return r;
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// 한 줄 → { tier, note, items:[{id, side}], src:[…] }
+function row(r) {
+  const t = tierOf(r[0]);
+  const items = [];
+  for (const p of r[1] || []) for (const e of p.ents) if (e.type === 'item') items.push(p.side ? { id: e.id, side: p.side } : { id: e.id });
+  return { ...t, items, src: (r[2] || []).map(source) };
+}
+
+// ---------- 가이드 → 화면 자료 ----------
+const CLS = { warrior: ['Warrior', '전사'], rogue: ['Rogue', '도적'], hunter: ['Hunter', '사냥꾼'], mage: ['Mage', '마법사'], warlock: ['Warlock', '흑마법사'], priest: ['Priest', '사제'], druid: ['Druid', '드루이드'], paladin: ['Paladin', '성기사'], shaman: ['Shaman', '주술사'] };
+const SPEC_KO = { arms: '무기', fury: '분노', protection: '방어', assassination: '암살', combat: '전투', subtlety: '잠행', 'beast-mastery': '야수', marksmanship: '사격', survival: '생존', arcane: '비전', fire: '화염', frost: '냉기', affliction: '고통', demonology: '악마', destruction: '파괴', discipline: '수양', holy: '신성', shadow: '암흑', balance: '조화', feral: '야성', restoration: '회복', retribution: '징벌', elemental: '정기', enhancement: '고양' };
+const SPEC_ICON = { 'warrior/arms': 'ability_warrior_savageblow', 'warrior/fury': 'ability_warrior_innerrage', 'warrior/protection': 'ability_warrior_defensivestance', 'rogue/assassination': 'ability_rogue_eviscerate', 'rogue/combat': 'ability_backstab', 'rogue/subtlety': 'ability_stealth', 'hunter/beast-mastery': 'ability_hunter_beasttaming', 'hunter/marksmanship': 'ability_marksmanship', 'hunter/survival': 'ability_hunter_swiftstrike', 'mage/arcane': 'spell_holy_magicalsentry', 'mage/fire': 'spell_fire_firebolt02', 'mage/frost': 'spell_frost_frostbolt02', 'warlock/affliction': 'spell_shadow_deathcoil', 'warlock/demonology': 'spell_shadow_metamorphosis', 'warlock/destruction': 'spell_shadow_rainoffire', 'priest/discipline': 'spell_holy_wordfortitude', 'priest/holy': 'spell_holy_guardianspirit', 'priest/shadow': 'spell_shadow_shadowwordpain', 'druid/balance': 'spell_nature_starfall', 'druid/feral': 'ability_druid_catform', 'druid/restoration': 'spell_nature_healingtouch', 'paladin/holy': 'spell_holy_holybolt', 'paladin/protection': 'spell_holy_devotionaura', 'paladin/retribution': 'spell_holy_auraoflight', 'shaman/elemental': 'spell_nature_lightning', 'shaman/enhancement': 'spell_nature_lightningshield', 'shaman/restoration': 'spell_nature_magicimmunity' };
+const ROLE_KO = { tank: '탱커', dps: '딜러', healer: '힐러' };
+const BUILD_KO = { 'Full Melee': '근접 전용', 'Melee Weaving': '근접 위빙', 'General DPS': '일반', 'Target or Zone specific DPS': '대상·지역 특화' };
+const roleOf = (g) => g.role || (/tank/i.test(g.title) ? 'tank' : /healer/i.test(g.title) ? 'healer' : 'dps');
+
+const guides = raw.guides.map((g) => {
+  // 구성 = 부위 표가 든 탭만(도적의 「Gear · Enchants」 같은 요약표 탭은 구성이 아니다)
+  const tabs = [...new Set(g.tables.filter((t) => t.kind === 'slot').map((t) => t.tab).filter(Boolean))];
+  const builds = (tabs.length ? tabs : ['']).map((tab) => {
+    const slots = {};
+    for (const t of g.tables) {
+      if (t.kind !== 'slot' || (t.tab && t.tab !== tab)) continue;
+      const s = slotOf(t.h4 || t.h3text) || slotOf(t.h3text);
+      if (!s) { console.log('  ? slot', g.url, t.h3text, t.h4); continue; }
+      (slots[s.slot] ||= []).push({ cat: s.cat, rows: t.rows.map(row).filter((r) => r.items.length) });
+    }
+    const sets = g.tables.filter((t) => t.kind === 'set');
+    const set = sets.find((t) => tab && t.tab === tab) || (tabs.length < 2 ? sets[0] : sets.find((t) => !tabs.includes(t.tab)));
+    const doll = {};
+    if (set) for (const r of set.rows) { const k = SET_SLOT[r[0].toLowerCase()]; const it = (r[1] || []).flatMap((p) => p.ents.filter((e) => e.type === 'item').map((e) => e.id)); if (k && it.length) (doll[k] ||= []).push(it[0]); }
+    // 요약표가 없으면 = 부위마다 맨 앞 BiS(반지·장신구 = 둘)
+    for (const [k, cats] of Object.entries(slots)) {
+      if (doll[k]) continue;
+      const need = k === 'RING' || k === 'TRINKET' ? 2 : 1;
+      const pick = [];
+      const rows = cats[0].rows.concat(...cats.slice(1).map((c) => c.rows));
+      for (const tier of [1, 2, 3, 4]) for (const r of rows) if (r.tier === tier && pick.length < need && !pick.includes(r.items[0].id)) pick.push(r.items[0].id);
+      if (k === 'MAIN') { doll[k] = [cats[0].rows.find((r) => r.tier === Math.min(...cats[0].rows.map((x) => x.tier)))?.items[0].id].filter(Boolean); if (cats[0].cat === '양손 무기') doll.TWOHAND = true; }
+      else doll[k] = pick;
+    }
+    if (doll.TWOHAND && slots.OFF && !set) delete doll.TWOHAND; // 보조장비 목록이 있으면 한손+보조로 본다
+    return { name: tab, nameKo: BUILD_KO[tab] || tab, slots, doll };
+  });
+  const enchant = g.tables.find((t) => t.kind === 'enchant');
+  const key = `${g.cls}/${g.spec}`;
+  return {
+    id: g.role ? `${key}-${g.role}` : key, cls: CLS[g.cls][0], clsKo: CLS[g.cls][1], spec: g.spec, specKo: SPEC_KO[g.spec] || g.spec,
+    role: roleOf(g), roleKo: ROLE_KO[roleOf(g)], icon: SPEC_ICON[key] || '', url: g.url, title: g.title, builds,
+    enchants: enchant ? enchant.rows.map((r) => ({ slot: ko(r[0]), items: (r[1] || []).flatMap((p) => p.ents.map((e) => ({ t: e.type, id: e.id, n: nm(e) }))), src: (r[2] || []).map(source).map((s) => s.html) })) : [],
+  };
+});
+
+// 이번에 못 읽은 가이드 = 지난 판 그대로 둔다(통째로 사라지지 않게)
+const outFile = path.join(dataDir, 'bis.json');
+const prev = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : null;
+for (const pg of prev?.guides || []) if (!guides.some((g) => g.id === pg.id) && raw.failed.length) guides.push({ ...pg, stale: true });
+
+// 화면이 쓰는 이름표 = 쓰인 것만
+const used = {};
+const zonesUsed = {};
+const json = JSON.stringify(guides).replace(/"doll":\{[^}]*\}/g, (m) => m.replace(/(\d{3,})/g, '"id":$1'));
+for (const m of json.matchAll(/"id":(\d+)/g)) { const v = names[`item:${m[1]}`]; if (v) used[m[1]] = { n: v.ko || v.en, en: v.en, q: v.q, icon: v.icon }; }
+for (const m of json.matchAll(/"zone":(\d+)/g)) { const v = names[`zone:${m[1]}`]; if (v) zonesUsed[m[1]] = { n: v.ko || v.en, kind: v.kind }; }
+const bosses = {};
+for (const m of json.matchAll(/"boss":(\d+)/g)) { const v = names[`npc:${m[1]}`]; if (v) bosses[m[1]] = v.ko || v.en; }
+
+const body = { guides, items: used, zones: zonesUsed, bosses, failed: raw.failed };
+if (prev && JSON.stringify({ guides: prev.guides, items: prev.items, zones: prev.zones, bosses: prev.bosses, failed: prev.failed }) === JSON.stringify(body)) {
+  console.log('bis: no change');
+  process.exit(0);
+}
+fs.writeFileSync(outFile, JSON.stringify({ changedAt: new Date().toISOString(), scrapedAt: raw.scrapedAt, ...body }));
+console.log(`bis: changed · guides ${guides.length} · items ${Object.keys(used).length} · failed ${raw.failed.length}`);
