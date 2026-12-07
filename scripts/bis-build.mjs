@@ -114,9 +114,18 @@ const SET_SLOT = { head: 'HEAD', neck: 'NECK', shoulders: 'SHOULDER', shoulder: 
 // ---------- 얻는 곳 ----------
 // 보스 → 던전 = 가이드에서 배운 짝(지역 링크가 같이 있던 줄) + wowsims 보스 자료
 const npcZone = new Map();
+const npcField = new Map(); // 필드 지역과 함께 나온 NPC(상인 등) = 던전 보스로 보지 않는다
 const isDungeon = (z) => ['dungeon', 'raid'].includes(names[`zone:${z}`]?.kind);
 for (const g of raw.guides) for (const t of g.tables) for (const row of t.rows) for (const c of row.slice(1)) if (Array.isArray(c))
-  for (const p of c) { const z = p.ents.find((e) => e.type === 'zone' && isDungeon(e.id)); if (z) for (const e of p.ents) if (e.type === 'npc' && !npcZone.has(e.id)) npcZone.set(e.id, z.id); }
+  for (const p of c) {
+    // 지역 링크가 하나뿐인 줄에서만 배운다(「퀘스트 (혈투의 전장) / 픽스 시직스 (가시덤불)」 꼴은 짝이 섞인다)
+    const zs = p.ents.filter((e) => e.type === 'zone');
+    if (zs.length !== 1) continue;
+    for (const e of p.ents) if (e.type === 'npc') {
+      if (!isDungeon(zs[0].id)) { if (!npcField.has(e.id)) npcField.set(e.id, zs[0].id); }
+      else if (!npcZone.has(e.id)) npcZone.set(e.id, zs[0].id);
+    }
+  }
 try {
   const db = await (await fetch('https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json')).json();
   for (const n of db.npcs || []) if (n.zoneId && !npcZone.has(n.id)) npcZone.set(n.id, n.zoneId);
@@ -200,7 +209,7 @@ function source(part) {
   const zEnt = ents.find((e) => e.type === 'zone' && ['dungeon', 'raid'].includes(names[`zone:${e.id}`]?.kind));
   if (zEnt) zone = zEnt.id;
   // 보스 짝으로 던전을 채우는 건 지역 링크가 아예 없는 줄만(「픽스 시직스 (가시덤불 골짜기)」 = 필드 상인)
-  if (!zone && !ents.some((e) => e.type === 'zone')) for (const e of ents) { const z = e.type === 'npc' && npcZone.get(e.id); if (z && isDungeon(z)) { zone = z; break; } }
+  if (!zone && !ents.some((e) => e.type === 'zone')) for (const e of ents) { const z = e.type === 'npc' && !npcField.has(e.id) && npcZone.get(e.id); if (z && isDungeon(z)) { zone = z; break; } }
   for (const [re, en, w] of TEXT_ZONE) if (re.test(plain)) { if (!zone) zone = zoneByEn.get(en.toLowerCase()) || null; if (w && !wing) wing = w; if (zone) break; }
   if (zone && !wing) for (const [re, w] of WING_WORD) if (re.test(plain)) { wing = w; break; }
   const boss = ents.find((e) => e.type === 'npc');
@@ -213,8 +222,13 @@ function source(part) {
   else if (ents.some((e) => e.type === 'quest') || /quest|^T[\d.]+$|tier [\d.]+/i.test(plain.trim())) kind = 'quest';
   else if (ents.some((e) => e.type === 'currency') || /vendor|sold by|black market|undermine/i.test(plain)) kind = 'vendor';
   else if (/world|zone drop|boe/i.test(plain)) kind = 'world';
+  // 필드 NPC(상인)만 있는 줄 = 상인 · 지역 링크가 없으면 그 NPC 의 지역을 붙인다(「픽스 시직스 (가시덤불 골짜기)」)
+  const field = ents.find((e) => e.type === 'npc' && npcField.has(e.id));
+  if (field && kind === 'other') kind = 'vendor';
+  let htmlOut = html;
+  if (field && !zone && !ents.some((e) => e.type === 'zone')) { const zn = names['zone:' + npcField.get(field.id)]; if (zn) htmlOut += ' (' + esc(zn.ko || zn.en) + ')'; }
   // 얼라·호드 판 퀘스트가 같은 이름이면 「X & X」 → X 하나
-  const r = { side: part.side || '', html: html.replace(/(<a [^>]*>([^<]*)<\/a>)\s*(&amp;|&|\/|또는|·)\s*<a [^>]*>\2<\/a>/g, '$1'), kind };
+  const r = { side: part.side || '', html: htmlOut.replace(/(<a [^>]*>([^<]*)<\/a>)\s*(&amp;|&|\/|또는|·)\s*<a [^>]*>\2<\/a>/g, '$1'), kind };
   if (zone) { r.zone = zone; if (wing) r.wing = wing; if (boss) r.boss = boss.id; else if (/trash/i.test(plain)) r.boss = 0; }
   return r;
 }
