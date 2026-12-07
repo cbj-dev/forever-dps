@@ -211,8 +211,12 @@ const SPEC_ORDER = ['arms', 'fury', 'protection', 'assassination', 'combat', 'su
   'affliction', 'demonology', 'destruction', 'discipline', 'holy', 'shadow', 'balance', 'feral', 'restoration', 'retribution', 'elemental', 'enhancement'];
 const SLOT_KO = { HEAD: '머리', NECK: '목', SHOULDER: '어깨', BACK: '등', CHEST: '가슴', WRIST: '손목', HANDS: '손', WAIST: '허리', LEGS: '다리', FEET: '발',
   RING: '반지', TRINKET: '장신구', MAIN: '주장비', OFF: '보조장비', RANGED: '원거리' };
-const ENCH_KO = { HEAD: '머리', NECK: '목', SHOULDER: '어깨', SHOULDERS: '어깨', BACK: '등', CHEST: '가슴', WRIST: '손목', WRISTS: '손목', HANDS: '손', LEGS: '다리', FEET: '발',
-  'MAIN HAND': '주장비', 'OFF HAND': '보조장비', WEAPON: '무기', 'TWO-HAND': '양손 무기', RANGED: '원거리', SHIELD: '방패' };
+// 마법부여 표의 부위 칸 = 가이드마다 글이 달라(「Helm & Legs」 「2 hander」) 낱말 단위로 옮긴다
+const ENCH_WORDS = [[/2[- ]?hand(er|ed)?( weapons?)?|two[- ]hand(ed)?( weapons?)?/gi, '양손 무기'], [/one[- ]hand(ed)?( weapons?)?/gi, '한손 무기'],
+  [/main[- ]hand( weapons?)?/gi, '주장비'], [/off[- ]hand( weapons?)?/gi, '보조장비'], [/\b(helm|head)\b/gi, '머리'], [/\bneck\b/gi, '목'],
+  [/\bshoulders?\b/gi, '어깨'], [/\b(back|cloak)\b/gi, '등'], [/\bchest\b/gi, '가슴'], [/\b(wrists?|bracers?)\b/gi, '손목'], [/\b(hands|gloves)\b/gi, '손'],
+  [/\blegs\b/gi, '다리'], [/\b(feet|boots)\b/gi, '발'], [/\branged\b/gi, '원거리'], [/\bshield\b/gi, '방패'], [/\bweapons?\b/gi, '무기'], [/\s*(,\s*&|&|,|\band\b)\s*/g, ' · ']];
+const enchSlot = (s) => ENCH_WORDS.reduce((a, [re, k]) => a.replace(re, k), s).replace(/(\s·\s)+/g, ' · ').trim();
 const LEFT =['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'WRIST'];
 const RIGHT = ['HANDS', 'WAIST', 'LEGS', 'FEET', ['RING', 0], ['RING', 1], ['TRINKET', 0], ['TRINKET', 1]];
 const WEAP = ['MAIN', 'OFF', 'RANGED'];
@@ -311,7 +315,7 @@ function renderDoll() {
     ${cats.length ? cats.map((c) => `${c.cat || cats.length > 1 ? `<div class="cat">${esc(c.cat || SLOT_KO[S.slot])}</div>` : ''}${c.rows.map(rowHtml).join('')}`).join('') : '<div class="empty-msg">이 가이드에는 이 부위 목록이 없습니다.</div>'}
   </section>`;
   const ench = S.g.enchants.length ? `<section class="ench"><h3>마법부여 (가이드 요약표)</h3><table>${S.g.enchants.map((e) =>
-    `<tr><td>${esc(ENCH_KO[e.slot.toUpperCase()] || e.slot)}</td><td>${e.items.filter((x) => x.t === 'item' || x.t === 'spell').slice(0, 1).map((x) => `<a href="${WHL(x.t + '=' + x.id)}" target="_blank" rel="noopener">${esc(x.n)}</a>`).join('')}</td><td style="color:var(--ink3)">${e.src.map(srcHtml).join(' / ')}</td></tr>`).join('')}</table></section>` : '';
+    `<tr><td>${esc(enchSlot(e.slot))}</td><td>${e.items.filter((x) => x.t === 'item' || x.t === 'spell').slice(0, 1).map((x) => `<a href="${WHL(x.t + '=' + x.id)}" target="_blank" rel="noopener">${esc(x.n)}</a>`).join('')}</td><td style="color:var(--ink3)">${e.src.map(srcHtml).join(' / ')}</td></tr>`).join('')}</table></section>` : '';
   $('view').innerHTML = `<div class="doll">
     <div class="col left">${LEFT.map((k) => slotCard(k)).join('')}</div>
     ${center}
