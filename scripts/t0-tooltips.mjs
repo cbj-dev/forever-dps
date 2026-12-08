@@ -16,6 +16,6 @@ for (let id = 16660; id <= 16740; id++) {
   const slot = lines.map((s) => SLOT[s]).find(Boolean);
   if (!slot) continue;
   const bop = /획득 시 귀속/.test(t);
-  out.push({ id, n: j.name, set: +set[1], setName: set[2], slot, bop });
+  out.push({ id, n: j.name, set: +set[1], setName: set[2], slot, bop, icon: j.icon || '' });
 }
 console.log(JSON.stringify(out, null, 1));

@@ -22,16 +22,16 @@ let miss = 0;
 for (const t of tips) {
   const cls = SET_CLS[t.set];
   if (!cls) { console.error('세트 모름', t.set, t.n); miss++; continue; }
-  const e = { id: t.id, n: t.n, bop: t.bop };
+  const e = { id: t.id, n: t.n, bop: t.bop, icon: t.icon || '' };
   if (t.bop) {
     const d = drop.get(t.id);
     const b = d && BOSS[d.npc];
     if (!b) { console.error('드랍 모름', t.id, t.n); miss++; }
     else Object.assign(e, { npc: d.npc, boss: b[0], zone: d.zone, wing: b[1], p: d.p });
   }
-  (out[cls] = out[cls] || {})[t.slot] = e;
+  (out[cls] = out[cls] || { set: t.setName })[t.slot] = e;
 }
-const cnt = Object.values(out).reduce((a, s) => a + Object.keys(s).length, 0);
+const cnt = Object.values(out).reduce((a, s) => a + Object.keys(s).filter((k) => k !== 'set').length, 0);
 if (miss || cnt !== 72) { console.error(`멈춤: 빠진 것 ${miss} · 부위 ${cnt}/72`); process.exit(1); }
 fs.writeFileSync('docs/data/t0.json', JSON.stringify(out));
 console.log(`docs/data/t0.json = 직업 ${Object.keys(out).length} · 부위 ${cnt}`);
