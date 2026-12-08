@@ -286,6 +286,7 @@ const sideTag = (s) => (s ? `<span class="side ${s}">${s === 'A' ? '얼' : '호'
 const kc = (k) => `var(--k-${KIND[k] ? k : 'other'})`;
 
 let D = null;
+let T0 = {}; // 0.5 티어 재료 = 직업 → 부위 → 티어 0 부위(data/t0.json · scripts/t0-build.mjs)
 const S = { g: null, b: 0, view: 'doll', slot: 'HEAD', tier: 1 };
 let CTX = new Map(); // 아이템 → 이 구성에서의 등급 · 부위 · 순위 · 얻는 곳
 let GOT = new Set(); // 얻은 아이템(파밍 표 체크) — 전문화와 상관없이 아이템 번호로
@@ -338,6 +339,15 @@ function dollSlots() {
   }
   return out;
 }
+// 0.5 티어 연계 퀘스트로 얻는 부위 = 같은 직업·같은 부위의 티어 0 부위를 내야 한다
+function t0Of(id) {
+  const c = CTX.get(id);
+  if (!c || !c.srcs.some((s) => /T0\.5 연계 퀘스트/.test(s.html))) return null;
+  return (T0[S.g.clsKo] || {})[c.slotKey] || null;
+}
+const t0Where = (t, sep = ' · ') => (t.bop
+  ? [esc((D.zones[t.zone] || {}).n || ''), t.wing && esc(t.wing), `<a href="${WHL('npc=' + t.npc)}" target="_blank" rel="noopener">${esc(t.boss)}</a>`].filter(Boolean).join(sep)
+  : '경매장 · 필드 드랍');
 const mainKind = (id) => { const c = CTX.get(id); return kindOf(c && (c.srcs.find((s) => s.kind === 'dungeon') || c.srcs[0])); };
 
 function readUrl() {
@@ -453,6 +463,11 @@ function renderFarm() {
   const add = (key, base, row) => { const g = groups.get(key) || { ...base, rows: [] }; groups.set(key, g); if (!g.rows.some((r) => r.id === row.id)) g.rows.push(row); };
   const entries = farmEntries();
   for (const e of entries) {
+    const t0 = t0Of(e.id);
+    // 재료가 획득 시 귀속이면 그 던전 칸에도 한 줄(그 던전에서 직접 먹어야 한다)
+    if (t0 && t0.bop) add(`z${t0.zone}`, { kind: 'dungeon', title: esc((D.zones[t0.zone] || {}).n || '?'), sub: '던전' },
+      { ...e, w: `0.5 재료 <span class="q3">${esc(t0.n)}</span>${t0.wing ? ` · ${esc(t0.wing)}` : ""} · ${esc(t0.boss)}`, wing: t0.wing || '' });
+    if (t0) e.w0 = ` · 재료 <span class="q3">${esc(t0.n)}</span>(${t0.bop ? plain(t0Where(t0)) : '착용 시 귀속 · 경매장'})`;
     const dun = e.srcs.filter((s) => s.kind === 'dungeon' && s.zone != null);
     if (dun.length) for (const s of dun) {
       const p = parts(s);
@@ -461,7 +476,7 @@ function renderFarm() {
     }
     else {
       const k = kindOf(e.srcs[0]);
-      add(k, { kind: k, title: KIND[k], sub: '' }, { ...e, w: e.srcs.map((s) => sideTag(s.side) + where(s)).join(' / ') || KIND[k] });
+      add(k, { kind: k, title: KIND[k], sub: '' }, { ...e, w: (e.srcs.map((s) => sideTag(s.side) + where(s)).join(' / ') || KIND[k]) + (e.w0 || '') });
     }
   }
   const left = (g) => g.rows.filter((r) => !GOT.has(r.id)).length;
@@ -535,6 +550,9 @@ function tipBody(id, w) {
     const drop = i === 0 && k === 'dungeon' && w && w.drop ? ` · 드랍 ${(+w.drop).toFixed(1)}%` : '';
     return `<div class="from" style="--kc:${kc(k)}"><div class="kk">${KIND[k]}${drop}</div><div class="ww">${sideTag(s.side)}${where(s, '<span class="gt">›</span>')}</div></div>`;
   }).join('') : '';
+  const t0 = t0Of(id);
+  const mat = t0 ? `<div class="from" style="--kc:${kc(t0.bop ? 'dungeon' : 'world')}"><div class="kk">0.5 재료 · ${t0.bop ? `획득 시 귀속 = 직접 먹어야 함 · 드랍 ${t0.p}%` : '착용 시 귀속 = 사거나 받아도 됨'}</div>
+    <div class="ww"><span class="q3">${esc(t0.n)}</span><span class="gt">›</span>${t0Where(t0, '<span class="gt">›</span>')}</div></div>` : '';
   let foot = '';
   if (c) {
     const cats = S.g.builds[S.b].slots[c.slotKey] || [];
@@ -544,7 +562,7 @@ function tipBody(id, w) {
     foot = `<div class="foot"><span class="tier t${c.tier}">${TIER[c.tier]}</span><span>${esc(guideName(S.g))} ${esc(c.slot)} ${c.rank}순위${c.note ? ' · ' + esc(c.note) : ''}${
       bis ? ` · BiS = <span class="q${item(bis).q ?? 1}">${esc(item(bis).n)}</span> (${bisK})` : ''}</span></div>`;
   }
-  return `<button type="button" class="x" aria-label="닫기">×</button>${from}<div class="hd"><span class="ic" style="${icStyle(it)}"></span>
+  return `<button type="button" class="x" aria-label="닫기">×</button>${from}${mat}<div class="hd"><span class="ic" style="${icStyle(it)}"></span>
     <div class="wh">${w ? w.html : `<b class="q${it.q ?? 1}">${esc(it.n)}</b><div class="wait">${w === null ? '능력치를 불러오지 못했습니다' : '능력치 불러오는 중…'}</div>`}</div></div>${foot}
     <a class="open" href="${WHL('item=' + id)}" target="_blank" rel="noopener">와우헤드에서 보기 ↗</a>`;
 }
@@ -628,7 +646,8 @@ document.addEventListener('click', (ev) => {
 });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') hideTip(); });
 
-fetch('data/bis.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+fetch('data/t0.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((t) => { T0 = t || {}; })
+.then(() => fetch('data/bis.json', { cache: 'no-cache' })).then((r) => r.json()).then((d) => {
   D = d;
   $('meta').textContent = `와우헤드 가이드 ${d.guides.length}개 · 아이템 ${Object.keys(d.items).length}개 · 가이드 변경 ${kst(d.changedAt)} · 확인 ${kst(d.scrapedAt)}`;
   if (d.failed?.length) { $('warn').style.display = 'block'; $('warn').textContent = `이번에 못 읽은 가이드 ${d.failed.length}개 — 지난 판 그대로입니다.`; }
