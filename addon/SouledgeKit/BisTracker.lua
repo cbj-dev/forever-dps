@@ -450,7 +450,7 @@ local function Build()
     local x = 140
     for _, spec in ipairs(SPECS) do
         local t = CreateFrame("Button", nil, frame)
-        t:SetSize(92, 26)
+        t:SetSize(108, 26)
         t:SetPoint("TOPLEFT", x + 22, -10)
         t.text = NewFS(t, "GameFontNormal")
         t.text:SetPoint("CENTER")
@@ -473,7 +473,7 @@ local function Build()
         c:SetScript("OnLeave", function() GameTooltip:Hide() end)
         t.check = c
         tabs[#tabs + 1] = t
-        x = x + 122
+        x = x + 136
     end
 
     -- 요약 카드 3(이름 + 큰 숫자)
@@ -548,7 +548,7 @@ end
 
 -- 특성 점수가 많은 쪽으로 처음 고르기(1 조화 · 3 회복) · 냥꾼 = 야냥
 local function GuessSpec()
-    -- 특성 탭마다 점수 → 가장 많은 탭 = 그 탭 번호의 특성(같은 탭에 둘 = 야딜·야탱 → 먼저 것)
+    -- 특성 탭마다 점수 → 가장 많은 탭 = 그 탭 번호의 특성(같은 탭에 둘 = 야성(표범)·야성(곰) → 먼저 것)
     local best, bestPts = nil, -1
     if GetTalentTabInfo then
         for tab = 1, 3 do
@@ -1221,7 +1221,7 @@ ST.OnReady("비스 트래커", function()
     for _, k in ipairs(ST.BisOrder or {}) do
         if ST.BisData[k] and ST.BisData[k].class == MyClass() then SPECS[#SPECS + 1] = k end
     end
-    table.sort(SPECS, function(x, y) return (ST.BisData[x].tab or 9) < (ST.BisData[y].tab or 9) end)
+    -- 이미 BisOrder 가 특성 창 순서(야성 = 표범 먼저) · sort 는 같은 탭 순서를 지키지 않으니 쓰지 않는다
     if #SPECS == 0 then return end
     curSpec = GuessSpec()
     -- 다른 진영 전용 줄(6번째 칸 "A"/"H") = 이 캐릭터 목록에서 뺀다(호드에게 얼라 평판 템이 「다음 목표」로 뜨지 않게)

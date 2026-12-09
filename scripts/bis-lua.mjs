@@ -48,6 +48,7 @@ const SPEC = {
   'shaman/enhancement': ['shaman_enh', '고술', 'SHAMAN', 2],
   'shaman/restoration': ['shaman_resto', '복술', 'SHAMAN', 3],
 };
+const TITLE_FIX = { 'druid/feral-dps': '야성(표범)', 'druid/feral-tank': '야성(곰)' };
 const ICON_FIX = { 'druid/feral-tank': 'ability_racial_bearform' };
 const SLOT_ORDER = ['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'WRIST', 'HANDS', 'WAIST', 'LEGS', 'FEET', 'RING', 'TRINKET',
   'MAINHAND', 'OFFHAND', 'TWOHAND', 'WEAPON', 'ONEHAND', 'RANGED', 'IDOL', 'LIBRAM', 'TOTEM'];
@@ -100,10 +101,14 @@ const srcLua = (a) => '{ ' + a.map((v, i) => (i === 0 ? lua(v) : lua(v))).join('
 const order = [];
 let body = '';
 let count = 0;
-for (const g of d.guides) {
+// 순서 = SPEC 표 순서(직업 → 특성 창 순서 · 야성은 표범 먼저)
+const guides = [...d.guides].sort((x, y) => Object.keys(SPEC).indexOf(x.id) - Object.keys(SPEC).indexOf(y.id));
+for (const g of guides) {
   const sp = SPEC[g.id];
   if (!sp) { console.warn('모르는 가이드', g.id); continue; }
-  const [key, title, cls, tab] = sp;
+  const [key, , cls, tab] = sp;
+  // 탭 이름 = 특성 이름 그대로(12-09 「풀네임 · 조화 회복 야성(표범) 야성(곰)」) · 탭엔 이 캐릭터 직업만 나와서 직업 이름은 안 붙임
+  const title = TITLE_FIX[g.id] || g.specKo;
   order.push(key);
   const slots = {};
   const seen = new Map(); // slot:id → 줄
@@ -134,7 +139,7 @@ for (const g of d.guides) {
   });
   const icon = 'Interface\\Icons\\' + (ICON_FIX[g.id] || g.icon);
   body += `  ${key} = { title = ${lua(title)}, class = ${lua(cls)}, tab = ${tab}, icon = ${lua(icon)},\n`;
-  body += `    name = ${lua(g.clsKo + ' ' + g.specKo + (g.id === 'druid/feral-tank' ? '(탱)' : g.id === 'druid/feral-dps' ? '(딜)' : ''))}, url = ${lua(g.url)},\n`;
+  body += `    name = ${lua(g.clsKo + ' ' + g.specKo + (g.id === 'druid/feral-tank' ? '(곰)' : g.id === 'druid/feral-dps' ? '(표범)' : ''))}, url = ${lua(g.url)},\n`;
   for (const sk of SLOT_ORDER) {
     const list = slots[sk];
     if (!list) continue;
