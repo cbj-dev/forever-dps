@@ -2348,7 +2348,7 @@ ST.BisData = {
       { 4, "", 22408, "악령 깃든 릿신의 모조 마법봉", { "d", "스트라솔름", "후문", "남작 리븐데어" } },
     },
   },
-  druid_bear = { title = "곰드", class = "DRUID", tab = 2, icon = "Interface\\Icons\\ability_racial_bearform",
+  druid_bear = { title = "야드(탱)", class = "DRUID", tab = 2, icon = "Interface\\Icons\\ability_racial_bearform",
     name = "드루이드 야성(탱)", url = "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-tank",
     HEAD = {
       { 1, "", 226801, "야생의정수 얼굴보호대", { "q", "T0.5 연계 퀘스트" } },
@@ -2433,7 +2433,7 @@ ST.BisData = {
       { 1, "", 272428, "격노한 우상", { "v", "픽스 시직스", 50, "가시덤불 골짜기" } },
     },
   },
-  druid_cat = { title = "냥드", class = "DRUID", tab = 2, icon = "Interface\\Icons\\ability_druid_catform",
+  druid_cat = { title = "야드(딜)", class = "DRUID", tab = 2, icon = "Interface\\Icons\\ability_druid_catform",
     name = "드루이드 야성(딜)", url = "https://www.wowhead.com/forever/guide/classes/druid/feral/bis-gear-dps",
     HEAD = {
       { 1, "", 226792, "야생의정수 모자", { "q", "마지막: T0.5 연계 퀘스트" } },
