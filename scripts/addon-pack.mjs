@@ -1,4 +1,4 @@
-// Souledge 길드 팩 묶기 — 이 PC 의 Souledge Tools 에서 나눌 기능 파일 4개를 가져와 addon/SouledgeKit 에 두고
+// Souledge 길드 팩 묶기 — 이 PC 의 Souledge Tools 에서 나눌 기능 파일 5개를 가져와 addon/SouledgeKit 에 두고
 // docs/addon/SouledgeKit.zip(설치 도구 포함) + docs/addon/kit.json 을 만든다
 //   기능 파일 = Core · MeterReset · Fishing · CoinTracker (Souledge Tools 와 같은 파일 그대로) · 설정 창 = KitOptions.lua(길드 팩 전용)
 //   ST 폴더가 없는 PC(깃허브 작업 등) = addon/SouledgeKit 에 있는 것 그대로 묶는다
@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
 const KIT = path.join(ROOT, 'addon', 'SouledgeKit');
 const ST = process.env.ST_DIR || 'C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SouledgeTools';
-const SHARED = ['Core.lua', 'MeterReset.lua', 'Fishing.lua', 'CoinTracker.lua'];
+const SHARED = ['Core.lua', 'MeterReset.lua', 'Fishing.lua', 'FishingPanel.lua', 'CoinTracker.lua'];
 
 if (fs.existsSync(ST)) {
   for (const f of SHARED) fs.copyFileSync(path.join(ST, f), path.join(KIT, f));

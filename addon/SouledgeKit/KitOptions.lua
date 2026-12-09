@@ -90,7 +90,7 @@ local function Build()
     built = true
     local c = CreateFrame("Frame", nil, panel)
     c:SetPoint("TOPLEFT", 12, -12)
-    c:SetSize(W, 700)
+    c:SetSize(W, 760)
 
     local title = Font(c, "GameFontHighlightHuge", "Souledge 길드 팩")
     title:SetPoint("TOPLEFT", 4, -2)
@@ -132,6 +132,11 @@ local function Build()
         function(v) FishingHelperDB.oneKeyOn = v; ST.Fishing.OneKeyRefresh() end)
     Input(c, 400, y, 30, 90, "키", function() return FishingHelperDB.oneKey or "" end,
         function(v) v = ST.Trim(v):upper(); if v ~= "" and v ~= FishingHelperDB.oneKey then FishingHelperDB.oneKey = v; ST.Fishing.OneKeyRefresh() end end)
+    y = y - 34
+    Check(c, 4, y, "낚싯대를 끼면 낚시 창 열기",
+        function() return FishingHelperDB.autoPanel end,
+        function(v) FishingHelperDB.autoPanel = v end)
+    Btn(c, 400, y, 120, "낚시 창 열기", function() if ST.FishPanel then ST.FishPanel.Toggle(true) end end)
     y = y - 30
     local keyNote = Font(c, "GameFontDisableSmall", "찌에 마우스를 올릴 필요 없음 · 찌 쪽을 보고 있으면 됨 · 한 키 낚시 = 낚싯대를 빼거나 전투가 시작되면 원래 키")
     keyNote:SetPoint("TOPLEFT", 4, y)

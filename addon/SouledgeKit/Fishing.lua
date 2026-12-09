@@ -253,7 +253,10 @@ end)
 local okOwner = CreateFrame("Frame")
 local castBtn = CreateFrame("Button", "SouledgeFishCast", UIParent, "SecureActionButtonTemplate")
 castBtn:RegisterForClicks("AnyUp", "AnyDown")
+-- 키를 누를 때 · 뗄 때 중 한 번만(게임 「키를 누를 때 실행」 설정을 따름 · 이게 없으면 두 번 또는 0번)
+castBtn:SetAttribute("useOnKeyDown", GetCVarBool and GetCVarBool("ActionButtonUseKeyDown") or false)
 castBtn:SetAttribute("type", "spell")
+castBtn:SetAttribute("type1", "spell")
 castBtn:SetAttribute("spell", FISHING_NAME)
 local armed, pausedByCombat = false, false
 
