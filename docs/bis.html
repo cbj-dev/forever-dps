@@ -277,6 +277,11 @@ const TIER = { 1: 'BiS', 2: '좋음', 3: '괜찮음', 4: '대안' };
 const KINDS = ['dungeon', 'vendor', 'quest', 'craft', 'rep', 'world', 'other'];
 const KIND = { dungeon: '던전', vendor: '상인', quest: '퀘스트', craft: '제작', rep: '평판·PvP', world: '필드 드랍', other: '그 밖' };
 const WING_ORDER = ['정문', '후문', '하층', '상층', '동쪽', '서쪽', '북쪽', ''];
+// 입구가 다른 날개 = 다른 던전(12-09 「솔룸 정문과 후문은 엄연히 다른 던전」) · 검은바위 첨탑 상층·하층 = 입구 하나라 한 던전
+const SPLIT_WINGS = { 2017: ['정문', '후문'], 2557: ['동쪽', '서쪽', '북쪽'] };
+const isSplit = (zone, wing) => !!(SPLIT_WINGS[zone] && SPLIT_WINGS[zone].includes(wing));
+const dunKey = (zone, wing) => (isSplit(zone, wing) ? `z${zone}-${wing}` : `z${zone}`);
+const dunName = (zone, wing) => ((D.zones[zone] || {}).n || '?') + (isSplit(zone, wing) ? ' ' + wing : SPLIT_WINGS[zone] ? ' 기타' : ''); // 기타 = 지역 드랍·날개 모르는 퀘스트
 const ICON = (n, s = 'large') => `https://wow.zamimg.com/images/wow/icons/${s}/${n || 'inv_misc_questionmark'}.jpg`;
 const WHL = (t) => `https://www.wowhead.com/forever/ko/${t}`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -392,9 +397,9 @@ function renderSum() {
   const n = {};
   for (const s of slots) { const k = mainKind(s.id); n[k] = (n[k] || 0) + 1; }
   const zones = new Set();
-  for (const s of slots) { const c = CTX.get(s.id); const d = c && c.srcs.find((x) => x.kind === 'dungeon' && x.zone != null); if (d) zones.add(d.zone); }
+  for (const s of slots) { const c = CTX.get(s.id); const d = c && c.srcs.find((x) => x.kind === 'dungeon' && x.zone != null); if (d) zones.add(dunKey(d.zone, d.wing)); }
   const ks = KINDS.filter((k) => n[k]);
-  const dz = n.dungeon ? `던전 ${n.dungeon}칸 · ${zones.size}곳 — ${[...zones].map((z) => (D.zones[z] || {}).n).filter(Boolean).join(' · ')}` : '던전에서 얻는 BiS 없음';
+  const dz = n.dungeon ? `던전 ${n.dungeon}칸 · ${zones.size}곳 — ${[...zones].map((k) => { const [z, w] = k.slice(1).split('-'); return dunName(+z, w || ''); }).filter(Boolean).join(' · ')}` : '던전에서 얻는 BiS 없음';
   $('sum').innerHTML = `<div class="sum-t"><b>${esc(guideName(S.g))} BiS ${slots.length}칸</b><span>${esc(dz)}</span></div>
     <div><div class="bar">${ks.map((k) => `<button type="button" data-jump="${k}" style="flex:${n[k]};background:${kc(k)}" title="${KIND[k]} ${n[k]}칸 — 파밍 표에서 보기" aria-label="${KIND[k]} ${n[k]}칸"></button>`).join('')}</div>
     <div class="legend">${ks.map((k) => `<button type="button" data-jump="${k}"><span class="dot" style="background:${kc(k)}"></span>${KIND[k]} ${n[k]}</button>`).join('')}</div></div>
@@ -466,13 +471,13 @@ function renderFarm() {
   for (const e of entries) {
     const t0 = t0Of(e.id);
     // 재료가 획득 시 귀속이면 그 던전 칸에도 한 줄(그 던전에서 직접 먹어야 한다)
-    if (t0 && t0.bop) add(`z${t0.zone}`, { kind: 'dungeon', title: esc((D.zones[t0.zone] || {}).n || '?'), sub: '던전' },
+    if (t0 && t0.bop) add(dunKey(t0.zone, t0.wing), { kind: 'dungeon', title: esc(dunName(t0.zone, t0.wing)), sub: '던전' },
       { ...e, w: `0.5 재료 <span class="q3">${esc(t0.n)}</span>${t0.wing ? ` · ${esc(t0.wing)}` : ""} · ${esc(t0.boss)}`, wing: t0.wing || '' });
     if (t0) e.w0 = ` · 재료 <span class="q3">${esc(t0.n)}</span>(${t0.bop ? plain(t0Where(t0)) : '착용 시 귀속 · 경매장'})`;
     const dun = e.srcs.filter((s) => s.kind === 'dungeon' && s.zone != null);
     if (dun.length) for (const s of dun) {
       const p = parts(s);
-      add(`z${s.zone}`, { kind: 'dungeon', title: esc((D.zones[s.zone] || {}).n || '?'), sub: (D.zones[s.zone] || {}).kind === 'raid' ? '공격대' : '던전' },
+      add(dunKey(s.zone, s.wing), { kind: 'dungeon', title: esc(dunName(s.zone, s.wing)), sub: (D.zones[s.zone] || {}).kind === 'raid' ? '공격대' : '던전' },
         { ...e, w: p.slice(1).join(' · ') || '여러 곳', wing: s.wing || '' });
     }
     else {
@@ -512,9 +517,9 @@ function renderTier() {
   for (const k of T0_SLOTS) {
     const t = set[k];
     if (!t) continue;
-    const key = t.bop ? 'z' + t.zone : 'ah';
+    const key = t.bop ? dunKey(t.zone, t.wing) : 'ah';
     const g = groups.get(key) || {
-      title: t.bop ? esc((D.zones[t.zone] || {}).n || '?') : '경매장',
+      title: t.bop ? esc(dunName(t.zone, t.wing)) : '경매장',
       sub: t.bop ? '획득 시 귀속 = 직접 먹기' : '착용 시 귀속 = 사거나 받아도 됨',
       kind: t.bop ? 'dungeon' : 'world', ah: !t.bop, rows: [] };
     groups.set(key, g);

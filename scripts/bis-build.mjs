@@ -160,7 +160,15 @@ const TEXT_ZONE = [ // 링크 없이 글자로만 쓴 던전 → [지역 영문,
   [/scholomance/i, 'Scholomance', ''], [/stratholme/i, 'Stratholme', ''], [/dire maul/i, 'Dire Maul', ''], [/blackrock spire/i, 'Blackrock Spire', ''],
   [/maraudon/i, 'Maraudon', ''], [/zul'farrak/i, "Zul'Farrak", ''], [/atal'hakkar|sunken temple/i, "The Temple of Atal'Hakkar", ''],
 ];
-const WING_WORD = [[/\blive\b/i, '정문'], [/\bundead\b|\bud\b/i, '후문'], [/\bupper\b/i, '상층'], [/\blower\b/i, '하층'], [/\bwest\b/i, '서쪽'], [/\beast\b/i, '동쪽'], [/\bnorth\b/i, '북쪽']];
+const WING_WORD = [
+  // 보스 링크 없이 이름·퀘스트로만 쓴 줄 — 날개 = 던전 도감(ForeverDungeonJournal Bosses.lua)과 같은 갈래 · 입구가 다르면 다른 던전(12-09)
+  [/pusillin|azj'?tordin|zevrim|lethtendris|hydrospawn|alzzin/i, '동쪽'],
+  [/tribute|gordok|kromcrush|mizzle|slip'?kik|mol'?dar|fengus|kreeg|cho'?rush/i, '북쪽'],
+  [/shen'?dralar|tortheldrin|immol'?thar|kalendris|warpwood|ravenoak|hel'?nurath|tsu'?zee/i, '서쪽'],
+  [/balnazzar|hearthsinger|forresten|malown|\bskul\b|unforgiven|timmy|willey|galford|hammersmith|malor|ezra grimm|sothos|jarien/i, '정문'],
+  [/scarlet|crimson|진홍십자군/i, '정문'],
+  [/aurius|아우리우스|rivendare|ramstein|barthilas|anastari|nerub'?enkan|maleki|swordsmith|stonespine|\bbaron\b/i, '후문'],
+  [/\blive\b/i, '정문'], [/\bundead\b|\bud\b/i, '후문'], [/\bupper\b/i, '상층'], [/\blower\b/i, '하층'], [/\bwest\b/i, '서쪽'], [/\beast\b/i, '동쪽'], [/\bnorth\b/i, '북쪽']];
 const TEXT_KO = [
   // 가이드 글에 섞인 영문 — 세력(띄어쓰기 없이 붙은 「ExaltedFrostwolf」 「VendorExalted」 꼴 먼저 떼기) · 지역 · 직업 · 자주 나오는 말
   [/(Exalted|Revered|Honored|Friendly)(?=[A-Z])/g, '$1 / '], [/([a-z])(Exalted|Revered|Honored|Friendly)\b/g, '$1 $2'],
