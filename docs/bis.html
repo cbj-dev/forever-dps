@@ -28,12 +28,21 @@
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 22px max(16px, 2.5vw) 60px; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+  /* 공용 상단 띠(DPS 비교 · BiS 장비 · 특성) — index.html 과 같은 모양 · 같은 자리 */
+  .appbar { background: #101318; border-bottom: 1px solid #20242c; }
+  .appbar-in { max-width: 1240px; margin: 0 auto; padding: 0 max(16px, 2.5vw); min-height: 54px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
+  .brand { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; color: #eceef2; white-space: nowrap; text-decoration: none; }
+  .appnav { display: flex; gap: 2px; }
+  .appnav a { padding: 7px 13px; border-radius: 7px; color: #a9aeb9; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .appnav a:hover { color: #eceef2; background: #181c23; text-decoration: none; }
+  .appnav a[aria-current="page"] { color: #eceef2; background: #20242c; font-weight: 700; }
+  @media (max-width: 600px) {
+    .appbar-in { padding-top: 8px; }
+    .appnav { width: 100%; }
+    .appnav a { flex: 1; text-align: center; padding: 10px 4px; border-radius: 0; border-bottom: 2px solid transparent; background: none !important; }
+    .appnav a[aria-current="page"] { border-bottom-color: var(--cc, #d6b46a); }
+  }
   .top h1 { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
-  .topnav { display: flex; gap: 2px; font-size: 13px; }
-  .topnav a { padding: 6px 12px; border-radius: 6px; color: var(--ink3); }
-  .topnav a.on { background: var(--panel2); color: var(--ink); }
-  .topnav a:hover { color: var(--ink); }
   .meta { color: var(--ink3); font-size: 12.5px; margin-top: 4px; }
   .warn { margin: 10px 0 0; padding: 8px 12px; border: 1px solid #5a4a25; background: #2a2414; color: #e7cf95; border-radius: 8px; font-size: 13px; display: none; }
 
@@ -111,40 +120,83 @@
   .note { font-size: 11px; color: var(--ink2); background: var(--line); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; font-weight: 400; vertical-align: 1px; }
   .empty-msg { color: var(--ink3); padding: 20px 4px; }
 
-  /* 특성 */
-  .tb-pick { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
-  .tb-cat { display: inline-flex; align-items: center; gap: 7px; }
-  .tb-k { font-size: 12.5px; color: var(--ink3); }
-  .tb { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px 16px; }
-  .tb-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 20px; }
-  .tb-t { flex: 1 1 520px; }
-  .tb-head h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
-  .tb-head h3 small { color: var(--ink3); font-size: 12px; font-weight: 400; margin-left: 4px; }
-  .tb-pts { margin-top: 3px; font-size: 13px; color: var(--ink2); }
-  .tb-pts b { color: var(--ink); }
-  .tb-twin { color: var(--t2); }
-  .tb-note { margin: 9px 0 0; max-width: 860px; font-size: 13.5px; line-height: 1.6; color: #d4d7de; }
+  /* 특성 — A안(12-09 시안 · 「A안 + 다른 칸 표시로 가자」) = 빌드 카드 → 설명 판(왼쪽) + 나무(오른쪽)
+     나무 색 = 자리 순서(왼쪽 보라 · 가운데 주황 · 오른쪽 초록) · 추천(맨 앞) 빌드와 다른 칸 = 노란 점선 */
+  .tb-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 2px 0 10px; }
+  .tb-top b { font-size: 18px; letter-spacing: -0.01em; }
+  .tb-top span { font-size: 12.5px; color: var(--ink3); }
+  .tbcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .tbc { display: flex; flex-direction: column; gap: 7px; text-align: left; padding: 13px 14px 12px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; }
+  .tbc:hover { border-color: var(--line2); background: var(--panel2); }
+  .tbc[aria-pressed="true"] { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 7%, var(--panel)); box-shadow: inset 0 0 0 1px var(--cc); }
+  .tbc-k { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+  .tbc-k em { font-style: normal; font-weight: 700; font-size: 11.5px; padding: 0 7px; border-radius: 9px; background: color-mix(in srgb, var(--cc) 20%, transparent); color: var(--cc); }
+  .tbc b { font-size: 16.5px; letter-spacing: -0.01em; line-height: 1.25; }
+  .tbc-u { font-size: 12.5px; color: var(--ink2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
+  .tbc-bar { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
+  .tbc-n { font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+  .tb { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 22px; margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .tb-info { display: flex; flex-direction: column; gap: 12px; }
+  .tb-info .tb-k { font-size: 12.5px; color: var(--ink2); }
+  .tb-info h3 { margin: 1px 0 0; font-size: 22px; letter-spacing: -0.02em; line-height: 1.25; }
+  .tb-info h3 small { display: block; color: var(--ink3); font-size: 12px; font-weight: 400; letter-spacing: 0; margin-top: 2px; }
+  .tb-note { margin: 0; font-size: 14px; line-height: 1.65; color: #d4d7de; }
   .tb-note small { color: var(--ink3); }
-  .tb-calc { font-size: 12.5px; color: var(--ink3); white-space: nowrap; }
-  .tb-calc:hover { color: var(--ink); }
-  .tt-wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-  .tt { background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px 12px; }
-  .tt.zero { opacity: .5; }
-  .tt-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
-  .tt-h span:last-child { margin-left: auto; color: var(--ink2); font-size: 13px; }
-  .tt-ic { width: 22px; height: 22px; border-radius: 5px; background: #000 center/cover no-repeat; }
-  .tt-grid { display: grid; grid-template-columns: repeat(4, 40px); grid-template-rows: repeat(7, 40px); gap: 9px 12px; justify-content: center; }
-  .tal { position: relative; border-radius: 6px; border: 1.5px solid var(--line2); background: #000 center/cover no-repeat; filter: grayscale(1) brightness(.4); cursor: help; }
-  .tal.on { filter: none; border-color: #4fb35a; }
-  .tal.max { border-color: var(--t1); }
-  .tal i { position: absolute; right: -6px; bottom: -7px; padding: 1px 3px; border-radius: 4px; border: 1px solid var(--line2); background: var(--bg); color: #7fe07f; font: 700 10.5px/1.1 "Pretendard Variable", Pretendard, sans-serif; font-style: normal; }
-  .tal.max i { color: var(--t1); }
-  .tt-list { margin-top: 12px; font-size: 12.5px; line-height: 1.6; color: var(--ink2); }
-  .tt-list b { color: var(--ink); font-weight: 600; }
+  .tb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tb-stats div { background: var(--panel2); border-radius: 9px; padding: 8px 11px; }
+  .tb-stats span { display: block; font-size: 11.5px; color: var(--ink3); }
+  .tb-stats b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .tb-sub { margin: -4px 0 0; font-size: 12.5px; color: var(--ink2); }
+  .tb-twin { color: var(--t2); }
+  .tb-calc { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 9px; background: color-mix(in srgb, var(--cc) 16%, var(--panel2)); border: 1px solid color-mix(in srgb, var(--cc) 45%, transparent); color: var(--ink); font-weight: 700; font-size: 13.5px; }
+  .tb-calc:hover { background: color-mix(in srgb, var(--cc) 26%, var(--panel2)); }
+  .tb-picked { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; }
+  .tb-pg h4 { margin: 0 0 3px; font-size: 13px; color: var(--tc); }
+  .tb-pl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 1px; font-size: 12.5px; }
+  .tb-pl div { display: flex; justify-content: space-between; gap: 6px; color: #c9ccd3; padding: 1px 0; }
+  .tb-pl div span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-pl div span:last-child { color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tb-pl .d span:first-child { color: #ffd166; }
+  .tb-pl .d span:last-child { color: #ffd166; }
+  .tb-pl .gone span { color: var(--ink3) !important; text-decoration: line-through; }
+
+  .tb-right { display: flex; flex-direction: column; gap: 10px; }
+  .tb-diff { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); }
+  .tb-diff i { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 2px dashed #ffd166; }
+  .tb-diff b { color: #ffd166; font-weight: 700; }
+  .tt-wrap { display: flex; gap: 12px; align-items: stretch; flex: 1; }
+  .tt { flex: 1 1 0; background: #0f1216; border: 1px solid var(--line); border-radius: 11px; padding: 12px 12px 16px; }
+  .tt-h { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .tt-h b { font-size: 15px; color: var(--tc); }
+  .tt-h span:last-child { margin-left: auto; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tt-h small { font-size: 12px; color: var(--ink3); font-weight: 500; margin-left: 2px; }
+  .tt-ic { width: 24px; height: 24px; border-radius: 6px; background: #000 center/cover no-repeat; flex: none; }
+  .tt-grid { display: grid; grid-template-columns: repeat(4, 42px); grid-template-rows: repeat(7, 42px); gap: 11px 13px; justify-content: center; }
+  .tt.zero { flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; text-align: center; border-style: dashed; border-color: var(--line2); padding: 14px 8px; }
+  .tt.zero .tt-h { flex-direction: column; margin: 0; gap: 4px; }
+  .tt.zero .tt-h span:last-child { margin: 0; font-size: 13px; color: var(--ink3); font-weight: 500; }
+  .tt.zero .tt-grid { display: none; }
+  .tt.zero .tt-z { font-size: 12px; color: var(--ink3); }
+  .tal { position: relative; border-radius: 7px; border: 1.5px solid var(--line2); background: #2a2f38 center/cover no-repeat; background-blend-mode: luminosity; cursor: help; }
+  .tal::after { content: ""; position: absolute; inset: 0; border-radius: 5px; background: #0c0e12a6; }
+  .tal.on { background-blend-mode: normal; border: 2px solid var(--tc); }
+  .tal.on::after { display: none; }
+  .tal.diff { outline: 2px dashed #ffd166; outline-offset: 3px; }
+  .tal i { position: absolute; z-index: 2; right: -7px; bottom: -8px; padding: 1px 4px; border-radius: 5px; border: 1px solid var(--tc); background: var(--bg); color: var(--ink); font: 700 10.5px/1.1 "Pretendard Variable", Pretendard, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; }
+  .tal.max i { background: color-mix(in srgb, var(--tc) 30%, var(--bg)); }
   @media (max-width: 980px) {
-    .tt-wrap { grid-template-columns: minmax(0, 1fr); }
-    .tt.zero .tt-grid, .tt.zero .tt-list { display: none; }
-    .tt.zero .tt-h { margin-bottom: 0; }
+    .tb { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .tt-wrap { flex-direction: column; }
+    .tt.zero { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 14px; }
+    .tt.zero .tt-h { flex-direction: row; gap: 8px; }
+  }
+  @media (max-width: 600px) {
+    .tbcs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tbc { padding: 11px 11px 10px; }
+    .tbc b { font-size: 15px; }
+    .tbc-u { display: none; }
+    .tt-grid { grid-template-columns: repeat(4, 46px); grid-template-rows: repeat(7, 46px); gap: 12px 16px; }
   }
 
   /* 파밍 표 */
@@ -244,14 +296,19 @@
     .vsep { display: none; }
     .fr .ic { width: 30px; height: 30px; }
     .guide-link { margin-left: 0; }
+    #specs { flex-wrap: wrap; }
+    .seg button { white-space: nowrap; }
   }
 </style>
 </head>
 <body>
+<header class="appbar"><div class="appbar-in">
+  <a class="brand" href="./">WoW 포에버 도구</a>
+  <nav class="appnav" aria-label="페이지"><a href="./">DPS 비교</a><a href="./bis.html" id="navBis" data-nav="doll" aria-current="page">BiS 장비</a><a href="./bis.html?v=talent" id="navTal" data-nav="talent">특성</a></nav>
+</div></header>
 <div class="wrap">
   <div class="top">
-    <h1>전문화별 BiS 장비 · 특성</h1>
-    <nav class="topnav"><a href="./">DPS 비교</a><a href="./bis.html" class="on">BiS 장비</a></nav>
+    <h1 id="pageTitle">전문화별 BiS 장비</h1>
   </div>
   <div class="meta" id="meta">불러오는 중…</div>
   <div class="warn" id="warn"></div>
@@ -274,7 +331,7 @@
       <p><b>등급</b> — <span class="tier t1" style="width:auto;padding:1px 6px">BiS</span> <span class="tier t2" style="width:auto;padding:1px 6px">좋음</span> <span class="tier t3" style="width:auto;padding:1px 6px">괜찮음</span> <span class="tier t4" style="width:auto;padding:1px 6px">대안</span> 네 단계. 「이론상」 같은 덧말은 옆에 작게.</p>
     </div>
     <div>
-      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 티어 = 직업 세트(티어 0) 부위별 얻는 곳. 특성 = 가이드의 특성 빌드(범용성 높은 순 · 공격대·던전 → 공격대 → 던전 → 필드 → PvP), 아이콘에 마우스 = 한글 설명. 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
+      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 티어 = 직업 세트(티어 0) 부위별 얻는 곳. 특성(맨 위 띠) = 가이드의 특성 빌드 카드(범용성 높은 순 · 맨 앞 = 추천), 다른 카드를 고르면 추천과 다른 칸이 노란 점선, 아이콘에 마우스 = 한글 설명. 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
       <p><b>이름</b> — 와우헤드 한국어(포에버 → 클래식 → 불타는 성전). 공식 한글이 없는 포에버 신규 아이템은 영문 · 퀘스트 6개는 옮긴 이름. <b>호드 기준</b> — 얼라 전용(얼라 평판 · 얼라 PvP 세트 · 얼라 퀘스트 보상)은 빼고 호드 짝으로 보여 줌. <b>갱신</b> = 하루 1번 아침 6시쯤, 가이드가 바뀐 때만.</p>
     </div>
   </section>
@@ -424,10 +481,23 @@ function renderPicker() {
   $('specs').innerHTML = specs.map((g) =>
     `<button type="button" data-g="${esc(g.id)}" aria-pressed="${g === S.g}"><img src="${ICON(g.icon, 'medium')}" alt="">${esc(g.specKo)}${g.role === 'tank' || g.role === 'healer' || g.spec === 'feral' || g.spec === 'protection' || g.spec === 'holy' || g.spec === 'restoration' || g.spec === 'discipline' ? ` <small>${esc(g.roleKo)}</small>` : ''}</button>`).join('');
   const bs = S.g.builds;
-  $('builds').hidden = bs.length < 2;
+  $('builds').hidden = bs.length < 2 || S.view === 'talent';
   $('builds').innerHTML = bs.map((b, i) => `<button type="button" data-b="${i}" aria-pressed="${i === S.b}">${esc(b.nameKo)}</button>`).join('');
-  $('guideLink').href = S.g.url;
-  $('guideLink').textContent = `와우헤드 원문 ↗${S.g.stale ? ' (이번에 못 읽음 · 지난 판)' : ''}`;
+  const tsp = S.view === 'talent' && TAL && TAL.specs[S.g.id];
+  $('guideLink').href = tsp ? tsp.url : S.g.url;
+  $('guideLink').textContent = tsp ? '와우헤드 특성 가이드 ↗' : `와우헤드 원문 ↗${S.g.stale ? ' (이번에 못 읽음 · 지난 판)' : ''}`;
+}
+// 공용 상단 띠 = 지금 보는 쪽 표시 · 링크는 고른 전문화를 들고 간다
+function renderNav() {
+  const q = 's=' + encodeURIComponent(S.g.id);
+  const tal = S.view === 'talent';
+  $('navBis').href = './bis.html?' + q;
+  $('navTal').href = './bis.html?' + q + '&v=talent';
+  if (tal) { $('navTal').setAttribute('aria-current', 'page'); $('navBis').removeAttribute('aria-current'); }
+  else { $('navBis').setAttribute('aria-current', 'page'); $('navTal').removeAttribute('aria-current'); }
+  $('pageTitle').textContent = tal ? '전문화별 특성 빌드' : '전문화별 BiS 장비';
+  document.title = tal ? 'WoW Forever 전문화별 특성 빌드' : 'WoW Forever 전문화별 BiS 장비';
+  $('sum').hidden = tal;
 }
 
 // ---------- 얻는 길 요약(막대 · 보기 바꾸기) ----------
@@ -442,7 +512,7 @@ function renderSum() {
   $('sum').innerHTML = `<div class="sum-t"><b>${esc(guideName(S.g))} BiS ${slots.length}칸</b><span>${esc(dz)}</span></div>
     <div><div class="bar">${ks.map((k) => `<button type="button" data-jump="${k}" style="flex:${n[k]};background:${kc(k)}" title="${KIND[k]} ${n[k]}칸 — 파밍 표에서 보기" aria-label="${KIND[k]} ${n[k]}칸"></button>`).join('')}</div>
     <div class="legend">${ks.map((k) => `<button type="button" data-jump="${k}"><span class="dot" style="background:${kc(k)}"></span>${KIND[k]} ${n[k]}</button>`).join('')}</div></div>
-    <span class="seg" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button><button type="button" data-view="tier" aria-pressed="${S.view === 'tier'}">티어</button><button type="button" data-view="talent" aria-pressed="${S.view === 'talent'}">특성</button></span>`;
+    <span class="seg" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button><button type="button" data-view="tier" aria-pressed="${S.view === 'tier'}">티어</button></span>`;
 }
 
 // ---------- 장비칸 ----------
@@ -596,6 +666,9 @@ function loadTal() {
   if (TAL) return Promise.resolve(TAL);
   return fetch('data/talents.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ specs: {}, trees: {}, names: {} })).then((t) => (TAL = t));
 }
+const TC = ['#a493ff', '#f0a040', '#5ec27a']; // 나무 색 = 자리 순서(왼쪽 · 가운데 · 오른쪽)
+const firstLine = (s) => { const t = String(s || ''); const m = t.match(/^.+?다\.(?=\s|$)/); return m ? m[0] : t; };
+const tbName = (x) => x.name || '기본';
 function renderTalent() {
   if (!TAL) { $('view').innerHTML = '<div class="empty-msg">특성 불러오는 중…</div>'; loadTal().then(() => { if (S.view === 'talent') render(); }); return; }
   const sp = TAL.specs[S.g.id];
@@ -603,30 +676,74 @@ function renderTalent() {
   const bs = sp.builds;
   if (!(S.tb < bs.length)) S.tb = 0;
   const b = bs[S.tb];
-  const cats = [...new Set(bs.map((x) => x.cat))];
-  const chooser = cats.map((c) => `<div class="tb-cat"><span class="tb-k">${esc(c)}</span><span class="seg" role="group" aria-label="${esc(c)}">${
-    bs.map((x, i) => (x.cat === c ? `<button type="button" data-tb="${i}" aria-pressed="${i === S.tb}">${esc(x.name || '기본')}</button>` : '')).join('')}</span></div>`).join('');
-  const total = b.trees.reduce((n, t) => n + t.pts, 0);
+  const base = bs[0];
+  const baseLabel = `${base.cat} 「${tbName(base)}」`;
+  const showDiff = S.tb !== 0;
+  const baseP = new Map(base.trees.map((t) => [t.k, t.p]));
+  const sum = (x) => x.trees.reduce((n, t) => n + t.pts, 0);
+
+  // 빌드 카드 = 범용성 순서 그대로 · 맨 앞 = 추천
+  const cards = bs.map((x, i) => {
+    const tot = sum(x);
+    const bar = x.trees.map((t, k) => (t.pts ? `<span style="flex:${t.pts};background:${TC[k]}"></span>` : '')).join('') + (tot < MAX_PTS ? `<span style="flex:${MAX_PTS - tot}"></span>` : '');
+    return `<button type="button" class="tbc" data-tb="${i}" aria-pressed="${i === S.tb}"><span class="tbc-k">${esc(x.cat)}${i === 0 ? '<em>추천</em>' : ''}</span>
+      <b>${esc(tbName(x))}</b><span class="tbc-u">${esc(firstLine(x.note))}</span><span class="tbc-bar" aria-hidden="true">${bar}</span>
+      <span class="tbc-n">${x.trees.map((t) => t.pts).join(' / ')} · ${tot}점</span></button>`;
+  }).join('');
+
+  // 설명 판(왼쪽)
+  const total = sum(b);
   const free = MAX_PTS - total;
-  const split = b.trees.map((t) => `${esc(TAL.trees[t.k].n)} <b>${t.pts}</b>`).join(' · ');
   const twin = b.same != null ? bs[b.same] : null;
   const calc = (b.calc || '').replace('https://www.wowhead.com/forever/', 'https://www.wowhead.com/forever/ko/');
-  const head = `<div class="tb-head"><div class="tb-t"><h3>${esc(b.cat)}${b.name ? ' · ' + esc(b.name) : ''}${b.en ? ` <small>${esc(b.en)}</small>` : ''}</h3>
-    <div class="tb-pts">${split} = ${total}점 · ${total + 9}레벨부터${free > 0 ? ` · 남는 ${free}점 = 가이드가 비워 둠(취향대로)` : ''}${twin ? ` · <span class="tb-twin">${esc(twin.cat)} 「${esc(twin.name || '기본')}」와 같은 배치</span>` : ''}</div>
-    ${b.note ? `<p class="tb-note">${esc(b.note)}${b.noteOld ? ' <small>(가이드가 바뀌기 전 설명)</small>' : ''}</p>` : ''}</div>
-    <a class="tb-calc" href="${esc(calc || sp.url)}" target="_blank" rel="noopener">${calc ? '와우헤드 계산기 · 찍는 순서 ↗' : '와우헤드 특성 가이드 ↗'}</a></div>`;
-  const trees = b.trees.map((t) => {
+  let nDiff = 0;
+  const groups = b.trees.map((t, k) => {
     const L = TAL.trees[t.k];
+    const bp = baseP.get(t.k) || '';
+    const rows = L.t.map((x, i) => ({ x, p: +t.p[i], q: +(bp[i] || 0) }))
+      .filter((o) => o.p || (showDiff && o.q))
+      .sort((a, c) => a.x[0] - c.x[0] || a.x[1] - c.x[1])
+      .map((o) => {
+        const d = showDiff && o.p !== o.q;
+        if (d) nDiff++;
+        const v = d ? `${o.q} → ${o.p}` : `${o.p}/${o.x[2]}`;
+        return `<div class="${d ? (o.p ? 'd' : 'd gone') : ''}"><span>${esc(TAL.names[o.x[3]] || '?')}</span><span>${v}</span></div>`;
+      }).join('');
+    return rows ? `<div class="tb-pg" style="--tc:${TC[k]}"><h4>${esc(L.n)} ${t.pts}점</h4><div class="tb-pl">${rows}</div></div>` : '';
+  }).join('');
+  const info = `<div class="tb-info">
+    <div><div class="tb-k">${esc(b.cat)}${S.tb === 0 ? ' · 추천' : ''}</div><h3>${esc(tbName(b))}${b.en ? `<small>${esc(b.en)}</small>` : ''}</h3></div>
+    ${b.note ? `<p class="tb-note">${esc(b.note)}${b.noteOld ? ' <small>(가이드가 바뀌기 전 설명)</small>' : ''}</p>` : ''}
+    <div class="tb-stats"><div><span>쓴 점수</span><b>${total}</b></div><div><span>필요 레벨</span><b>${total + 9}</b></div><div><span>남는 점수</span><b>${free}</b></div></div>
+    ${free > 0 ? '<p class="tb-sub">남는 점수 = 가이드가 비워 둠(취향대로)</p>' : ''}
+    ${twin ? `<p class="tb-sub tb-twin">${esc(twin.cat)} 「${esc(tbName(twin))}」 빌드와 같은 배치</p>` : ''}
+    <a class="tb-calc" href="${esc(calc || sp.url)}" target="_blank" rel="noopener">${calc ? '와우헤드 계산기 · 찍는 순서 ↗' : '와우헤드 특성 가이드 ↗'}</a>
+    ${groups ? `<div class="tb-picked">${groups}</div>` : ''}</div>`;
+
+  // 나무(오른쪽) = 찍은 칸 = 나무 색 · 0점 나무 = 접음 · 추천과 다른 칸 = 노란 점선
+  const trees = b.trees.map((t, k) => {
+    const L = TAL.trees[t.k];
+    const bp = baseP.get(t.k) || '';
+    const baseHas = showDiff && [...bp].some((d) => +d);
+    const zero = !t.pts && !baseHas;
     const cells = L.t.map((x, i) => {
       const [row, col, max, spell, icon] = x;
       const p = +t.p[i];
-      return `<span class="tal${p ? ' on' : ''}${p && p === max ? ' max' : ''}" style="grid-row:${row + 1};grid-column:${col + 1};background-image:url(${ICON(icon, 'medium')})" data-tip="0" data-sp="${spell}" data-ic="${esc(icon)}" data-pt="${p}/${max}" data-tree="${esc(L.n)}" aria-label="${esc(TAL.names[spell] || '')} ${p}/${max}">${p ? `<i>${p}/${max}</i>` : ''}</span>`;
+      const q = +(bp[i] || 0);
+      const d = showDiff && p !== q;
+      return `<span class="tal${p ? ' on' : ''}${p && p === max ? ' max' : ''}${d ? ' diff' : ''}" style="grid-row:${row + 1};grid-column:${col + 1};background-image:url(${ICON(icon, 'medium')})" data-tip="0" data-sp="${spell}" data-ic="${esc(icon)}" data-pt="${p}/${max}"${d ? ` data-bp="${q}/${max}"` : ''} data-tree="${esc(L.n)}" aria-label="${esc(TAL.names[spell] || '')} ${p}/${max}${d ? ` · 추천 ${q}/${max}` : ''}">${p ? `<i>${p}/${max}</i>` : ''}</span>`;
     }).join('');
-    const picked = L.t.map((x, i) => (+t.p[i] ? `${esc(TAL.names[x[3]] || '?')} <b>${t.p[i]}</b>` : '')).filter(Boolean);
-    return `<section class="tt${t.pts ? '' : ' zero'}"><div class="tt-h"><span class="tt-ic" style="background-image:url(${ICON(L.icon, 'medium')})"></span><b>${esc(L.n)}</b><span>${t.pts}점</span></div>
-      <div class="tt-grid">${cells}</div>${picked.length ? `<div class="tt-list">${picked.join(' · ')}</div>` : ''}</section>`;
+    return `<section class="tt${zero ? ' zero' : ''}" style="--tc:${TC[k]}"><div class="tt-h"><span class="tt-ic" style="background-image:url(${ICON(L.icon, 'medium')})"></span><b>${esc(L.n)}</b><span>${t.pts}<small>점</small></span></div>
+      ${zero ? '<span class="tt-z">안 찍음</span>' : `<div class="tt-grid">${cells}</div>`}</section>`;
   }).join('');
-  $('view').innerHTML = `<div class="tb-pick">${chooser}</div><div class="tb">${head}<div class="tt-wrap">${trees}</div></div>`;
+  const legend = showDiff
+    ? `<div class="tb-diff"><i></i><span>점선 = 추천 빌드와 다른 칸 <b>${nDiff}곳</b> (추천 = ${esc(baseLabel)}) · 마우스를 올리면 추천 점수도 보임</span></div>`
+    : `<div class="tb-diff"><span>이 빌드 = 추천(가장 범용). 다른 카드를 누르면 여기서 달라지는 칸이 점선으로 표시됩니다.</span></div>`;
+
+  const upd = sp.updated ? ` · 가이드 ${esc(String(sp.updated).slice(0, 10))}` : '';
+  $('view').innerHTML = `<div class="tb-top"><b>${esc(guideName(S.g))} 특성 빌드 ${bs.length}개</b><span>왼쪽부터 범용성 높은 순 · 와우헤드 가이드 기준${upd}</span></div>
+    <div class="tbcs">${cards}</div>
+    <div class="tb">${info}<div class="tb-right">${legend}<div class="tt-wrap">${trees}</div></div></div>`;
 }
 
 // ---------- 툴팁 카드 ----------
@@ -717,7 +834,7 @@ function spellBody(el, w) {
   const name = (TAL && TAL.names[id]) || '';
   return `<button type="button" class="x" aria-label="닫기">×</button><div class="hd"><span class="ic" style="--qc:var(--line2);background-image:url(${ICON(el.dataset.ic)})"></span>
     <div class="wh">${w ? w.html : `<b>${esc(name)}</b><div class="wait">${w === null ? '설명을 불러오지 못했습니다' : '설명 불러오는 중…'}</div>`}</div></div>
-    <div class="foot"><span>${esc(el.dataset.tree)} 특성 · ${esc(el.dataset.pt)} 찍음</span></div>
+    <div class="foot"><span>${esc(el.dataset.tree)} 특성 · ${esc(el.dataset.pt)} 찍음${el.dataset.bp ? ` · <b style="color:#ffd166">추천 빌드 = ${esc(el.dataset.bp)}</b>` : ''}</span></div>
     <a class="open" href="${WHL('spell=' + id)}" target="_blank" rel="noopener">와우헤드에서 보기 ↗</a>`;
 }
 function showTip(el) {
@@ -766,11 +883,23 @@ function scrollToList() { if (window.innerWidth <= 980) document.querySelector('
 function render() {
   hideTip();
   renderPicker();
+  renderNav();
   buildCtx(S.g.builds[S.b]);
   renderSum();
   if (S.view === 'doll') renderDoll(); else if (S.view === 'tier') renderTier(); else if (S.view === 'talent') renderTalent(); else renderFarm();
   writeUrl();
 }
+// 상단 띠 BiS 장비 ↔ 특성 = 같은 페이지 안에서 바꾼다(새로 받지 않음) · 새 탭 열기(Ctrl · 가운데 누름)는 그대로
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('a[data-nav]');
+  if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+  ev.preventDefault();
+  const v = a.dataset.nav;
+  if (v === 'talent' ? S.view === 'talent' : S.view !== 'talent') return;
+  S.view = v;
+  render();
+  scrollTo(0, 0);
+});
 document.addEventListener('change', (ev) => {
   const c = ev.target.closest('input[data-got]');
   if (!c) return;
