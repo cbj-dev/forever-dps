@@ -13,6 +13,7 @@ for (const line of lua.split(/\r?\n/)) {
   let m;
   if ((m = line.match(/^  (\w+) = \{ title/))) { spec = m[1]; addon[spec] = {}; continue; }
   if (spec && (m = line.match(/^    (\w+) = \{\s*$/))) { slot = m[1]; addon[spec][slot] = []; continue; }
+  if (/, "A" \},\s*$/.test(line)) continue; // 얼라 전용 = 사이트(호드만)에 없음
   if (spec && slot && (m = line.match(/^\s+\{ (\d), "([^"]*)", (\d+), "([^"]*)"/))) addon[spec][slot].push({ tier: +m[1], tag: m[2], id: +m[3], name: m[4] });
 }
 

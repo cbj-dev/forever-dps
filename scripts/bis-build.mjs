@@ -59,6 +59,26 @@ for (let i = 0; i < todo.length; i += 8) {
   await Promise.all(todo.slice(i, i + 8).map(async ([k, e]) => { names[k] = await lookup(e.type, e.id, e.name); }));
   if (i % 200 === 0) console.log('  names', i, '/', todo.length);
 }
+// ---------- 진영(사이트 = 호드 친구들만 본다 · 12-09) ----------
+// 아이템 툴팁의 「요구 평판」 세력 · PvP 세트 이름으로 얼라(A)·호드(H) 전용을 가린다 · 못 가리면 ''(둘 다)
+const A_REP = /(테라모어 원정군|은빛날개 파수대|아라소르 연맹|스톰파이크 경비대|스톰윈드|아이언포지|다르나서스|놈리건|엑소다르|와일드해머)/;
+const H_REP = /(검은창 공격대|검은창 트롤|전쟁노래 정찰대|포세이큰 파멸단|서리늑대 부족|오그리마|썬더 블러프|언더시티|은달)/;
+function facOfTip(j) {
+  const t = strip(j?.tooltip);
+  const rep = [...t.matchAll(/([가-힣A-Za-z' ]+?) - (?:중립|약간 우호적|우호적|매우 우호적|확고한 동맹|우호|존경)/g)].map((m) => m[1].trim()).join(' ');
+  // 두 진영 평판이 다 적힌 것(알터랙 상인 템 = 스톰파이크 또는 서리늑대) = 둘 다
+  const a = A_REP.test(rep), h = H_REP.test(rep);
+  if (a && !h) return 'A';
+  if (h && !a) return 'H';
+  if (/(야전사령관|대원수)의 [가-힣 ]+\(\d+\/\d+\)/.test(t)) return 'A';
+  if (/(장군|대족장)의 [가-힣 ]+\(\d+\/\d+\)/.test(t)) return 'H';
+  return '';
+}
+const facTodo = [...want].filter(([k]) => k.startsWith('item:') && names[k] && names[k].fac === undefined);
+console.log(`faction: new ${facTodo.length}`);
+for (let i = 0; i < facTodo.length; i += 8) {
+  await Promise.all(facTodo.slice(i, i + 8).map(async ([k, e]) => { const j = await tip('forever', 'item', e.id); if (j) names[k].fac = facOfTip(j); }));
+}
 // 영문 이름은 가이드 쪽이 최신 → 늘 덮어쓴다
 for (const [k, e] of want) if (names[k] && e.name) names[k].en = e.name;
 fs.mkdirSync(dataDir, { recursive: true });
@@ -234,28 +254,105 @@ function source(part) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// 한 줄 → { tier, note, items:[{id, side}], src:[…] }
+// 얻는 곳 글에서 얼라 쪽을 지운다(「A (얼라) 또는 B (호드)」 → B · 얼라 세력 링크 · 얼라 상인)
+const hiddenA = new Set();
+const aPartner = new Map(); // 얼라 아이템 → 같은 칸의 호드 짝(요약표에 얼라 것만 적힌 곳을 메운다)
+const A_FACTION_IDS = '509|890|730|2799|72|47|69|54|930|471';
+const A_LIST = JSON.parse(fs.readFileSync(new URL('../bis-alliance.json', import.meta.url), 'utf8'));
+const A_NPC_IDS = new Set(A_LIST.npc), A_QUEST_IDS = new Set(A_LIST.quest), A_ITEM_IDS = new Set(A_LIST.item);
+const A_TEXT = /\(얼라\)|얼라 전용|아라소르 연맹|스톰파이크|은빛날개|테라모어/;
+const isA = (seg) => A_TEXT.test(seg) || new RegExp(`faction=(?:${A_FACTION_IDS})"`).test(seg)
+  || [...seg.matchAll(/data-w="(npc|quest)=(\d+)"/g)].some((m) => (m[1] === 'npc' ? A_NPC_IDS : A_QUEST_IDS).has(+m[2]));
+function hordeOnlyText(s) {
+  let h = s.html;
+  // 1) 「/」 로 나뉜 조각 = 얼라 표시가 든 조각을 통째로 뺀다(다 빠지면 그대로 둔 뒤 아래에서 낱개로)
+  const segs = h.split(/\s+\/\s+/);
+  if (segs.length > 1) { const keep = segs.filter((x) => !isA(x)); if (keep.length) h = keep.join(' / '); }
+  // 2) 낱개 = 「A (얼라) 또는 B (호드)」 · 얼라 세력 · 얼라 상인 · 얼라 퀘스트
+  const link = '(?:<a [^>]*>[^<]*<\\/a>|[^<>()·,]+?)';
+  h = h.replace(new RegExp(`${link}\\s*\\(얼라\\)\\s*(?:\\([^)]*\\)\\s*)?(?:또는|/|,)?\\s*`, 'g'), '');
+  h = h.replace(/\s*\(호드\)/g, '');
+  h = h.replace(new RegExp(`<a data-w="faction=(?:${A_FACTION_IDS})">[^<]*<\\/a>\\s*(?:또는|/|or)?\\s*`, 'g'), '');
+  let illi = false;
+  h = h.replace(/<a data-w="(npc|quest)=(\d+)">[^<]*<\/a>\s*(?:또는|\/|·|,|-)?\s*/g, (m, t, id) => {
+    const hit = (t === 'npc' ? A_NPC_IDS : A_QUEST_IDS).has(+id);
+    if (hit && t === 'npc' && +id === 14753) illi = true;
+    const pair = t === 'quest' && A_LIST.questPair[id];
+    if (hit && pair && !h.includes(`quest=${pair}"`)) return `<a data-w="quest=${pair}">${esc(names['quest:' + pair]?.ko || names['quest:' + pair]?.en || '')}</a> `;
+    return hit ? '' : m;
+  });
+  h = h.replace(/(<a data-w="npc=14754">[^<]*<\/a>)\s*\(잿빛 골짜기\)/, '$1 (불모의 땅)');
+  if (illi) h = h.replace(/\s*\((?:<a data-w="zone=331">[^<]*<\/a>|잿빛 골짜기)\)/, '');
+  h = h.replace(/^\s*(?:또는|\/|,|·|-)\s*/, '').replace(/\s*(?:또는|\/|,|-)\s*$/, '').trim();
+  return { ...s, side: '', html: h };
+}
+
+// 한 줄 → { tier, note, items:[{id, alt}], src:[…] }
 function row(r) {
-  const t = tierOf(r[0]);
+  // 순위 이름에 진영이 붙은 줄 = 「BiS (Alliance)」·「Good (Alliance Only)」 → 호드 사이트에서 뺌 · 「(Horde)」 = 꼬리만 뗌
+  if (/\(alliance( only)?\)/i.test(r[0])) return { ...tierOf(r[0]), items: [], src: [] };
+  const t = tierOf(r[0].replace(/\s*\(horde( only)?\)/i, ''));
   // 한 칸에 아이템이 여럿일 때(가이드 글 그대로 읽는다)
   //   「A (with B)」 = B 는 같이 끼는 세트 메모 → 이 부위 아이템이 아니다(빼기)
   //   「A and B」 = 둘 다 이 순위(반지·장신구 두 칸) → 둘 다 본 아이템
   //   그 밖의 둘(「A (Alliance) or B (Horde)」 · 진영 아이콘 짝 · 「A / B」) = 하나 고르는 대안 → 뒤의 것 alt
-  const items = [];
-  const seen = new Set();
+  //   진영 = 칸의 진영 아이콘 · 「{n} (Alliance)」 글 · 툴팁(요구 평판 · PvP 세트) · 짝 하나만 알면 다른 하나는 반대 진영
+  //   사이트 = 호드만 본다 → 얼라 전용(A)은 빼고, 남은 것으로 대안(alt)을 다시 매긴다
+  const aOnly = (r[2] || []).some((p) => /alliance only/i.test(p.text));
+  const all = [];
   for (const p of r[1] || []) {
     const withIdx = new Set([...p.text.matchAll(/\(with\s*\{(\d+)\}/gi)].map((m) => +m[1]));
     const groupOf = {};
     p.text.split(/,?\s+and\s+/i).forEach((g, gi) => { for (const m of g.matchAll(/\{(\d+)\}/g)) groupOf[+m[1]] = gi; });
+    const textSide = {};
+    for (const m of p.text.matchAll(/\{(\d+)\}\s*\((Alliance|Horde)\)/gi)) textSide[+m[1]] = /^a/i.test(m[2]) ? 'A' : 'H';
     p.ents.forEach((e, i) => {
       if (e.type !== 'item' || withIdx.has(i)) return;
-      const g = groupOf[i] ?? 0;
-      const it = p.side ? { id: e.id, side: p.side } : { id: e.id };
-      if (seen.has(g)) it.alt = 1; else seen.add(g);
-      items.push(it);
+      const side = aOnly || A_ITEM_IDS.has(e.id) ? 'A' : p.side || textSide[i] || names[`item:${e.id}`]?.fac || '';
+      all.push({ id: e.id, side, g: groupOf[i] ?? 0 });
     });
   }
-  return { ...t, items, src: (r[2] || []).map(source) };
+  // 짝 추론: 같은 묶음에 둘뿐이고 하나만 진영을 알면 다른 하나 = 반대
+  const byG = {};
+  for (const it of all) (byG[it.g] ||= []).push(it);
+  for (const grp of Object.values(byG)) if (grp.length === 2) {
+    const [x, y] = grp;
+    if (x.side && !y.side) y.side = x.side === 'A' ? 'H' : 'A';
+    else if (y.side && !x.side) x.side = y.side === 'A' ? 'H' : 'A';
+  }
+  for (const it of all) if (it.side === 'A') { const p = all.find((x) => x.g === it.g && x.side !== 'A'); if (p && !aPartner.has(it.id)) aPartner.set(it.id, p.id); }
+  const items = [];
+  const seen = new Set();
+  for (const it of all) {
+    if (it.side === 'A') { hiddenA.add(it.id); continue; }
+    const o = { id: it.id };
+    if (seen.has(it.g)) o.alt = 1; else seen.add(it.g);
+    items.push(o);
+  }
+  // 얼라 아이콘 조각은 빼되, 조각이 얼라 아이콘뿐이면 남긴다(와우헤드가 공용 퀘스트에 얼라 아이콘만 붙인 곳 = 도적 「명가의 연구 서판」)
+  const parts = r[2] || [];
+  const nonA = parts.filter((p) => p.side !== 'A');
+  const src = (nonA.length ? nonA : parts).map(source).map(hordeOnlyText);
+  // 얻는 곳이 얼라 쪽뿐이었으면(글이 다 지워짐) = 호드는 못 얻는 아이템 → 줄째 뺀다
+  if ((r[2] || []).length && !src.some((x) => x.html)) { for (const it of items) hiddenA.add(it.id); return { ...t, items: [], src: [] }; }
+  // 얼라 쪽을 지운 뒤 남은 부스러기 — 「확고한 동맹:」 처럼 이름표만 남은 조각은 다음 조각 앞에 붙인다
+  const RANKW = '(?:약간 우호적|매우 우호적|우호적|확고한 동맹|존경)';
+  const tidy = (h) => h
+    .replace(/^\s*:[^<]*/, '')
+    .replace(new RegExp(`(${RANKW}:)\\s*(?:${RANKW}:\\s*)+`, 'g'), '$1 ')
+    .replace(new RegExp(`(<\\/a>)\\s*${RANKW}:\\s*$`), '$1')
+    .replace(/\s*(?:또는|\/)\s*(?=\(|$)/g, ' ')
+    .trim();
+  const out = [];
+  let label = '';
+  for (const x of src) {
+    const h = tidy(x.html);
+    if (!h) continue;
+    if (new RegExp(`^${RANKW}:$`).test(h)) { label = h; continue; }
+    out.push({ ...x, html: label && !h.startsWith(label) ? `${label} ${h}` : h });
+    label = '';
+  }
+  return { ...t, items, src: out };
 }
 
 // ---------- 가이드 → 화면 자료 ----------
@@ -280,7 +377,7 @@ const guides = raw.guides.map((g) => {
     const sets = g.tables.filter((t) => t.kind === 'set');
     const set = sets.find((t) => tab && t.tab === tab) || (tabs.length < 2 ? sets[0] : sets.find((t) => !tabs.includes(t.tab)));
     const doll = {};
-    if (set) for (const r of set.rows) { const k = SET_SLOT[r[0].toLowerCase()]; const it = (r[1] || []).flatMap((p) => p.ents.filter((e) => e.type === 'item').map((e) => e.id)); if (k && it.length) (doll[k] ||= []).push(it[0]); }
+    if (set) for (const r of set.rows) { const k = SET_SLOT[r[0].toLowerCase()]; const it = (r[1] || []).flatMap((p) => p.ents.filter((e) => e.type === 'item' && p.side !== 'A' && !hiddenA.has(e.id) && !A_ITEM_IDS.has(e.id) && names[`item:${e.id}`]?.fac !== 'A').map((e) => e.id)); if (!it.length) { const first = (r[1] || []).flatMap((p) => p.ents.filter((e) => e.type === 'item').map((e) => e.id))[0]; if (aPartner.has(first)) it.push(aPartner.get(first)); } if (k && it.length && !(doll[k] || []).includes(it[0])) (doll[k] ||= []).push(it[0]); }
     // 요약표가 없으면 = 부위마다 맨 앞 BiS(반지·장신구 = 둘)
     for (const [k, cats] of Object.entries(slots)) {
       if (doll[k]) continue;
