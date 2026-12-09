@@ -237,8 +237,24 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // 한 줄 → { tier, note, items:[{id, side}], src:[…] }
 function row(r) {
   const t = tierOf(r[0]);
+  // 한 칸에 아이템이 여럿일 때(가이드 글 그대로 읽는다)
+  //   「A (with B)」 = B 는 같이 끼는 세트 메모 → 이 부위 아이템이 아니다(빼기)
+  //   「A and B」 = 둘 다 이 순위(반지·장신구 두 칸) → 둘 다 본 아이템
+  //   그 밖의 둘(「A (Alliance) or B (Horde)」 · 진영 아이콘 짝 · 「A / B」) = 하나 고르는 대안 → 뒤의 것 alt
   const items = [];
-  for (const p of r[1] || []) for (const e of p.ents) if (e.type === 'item') items.push(p.side ? { id: e.id, side: p.side } : { id: e.id });
+  const seen = new Set();
+  for (const p of r[1] || []) {
+    const withIdx = new Set([...p.text.matchAll(/\(with\s*\{(\d+)\}/gi)].map((m) => +m[1]));
+    const groupOf = {};
+    p.text.split(/,?\s+and\s+/i).forEach((g, gi) => { for (const m of g.matchAll(/\{(\d+)\}/g)) groupOf[+m[1]] = gi; });
+    p.ents.forEach((e, i) => {
+      if (e.type !== 'item' || withIdx.has(i)) return;
+      const g = groupOf[i] ?? 0;
+      const it = p.side ? { id: e.id, side: p.side } : { id: e.id };
+      if (seen.has(g)) it.alt = 1; else seen.add(g);
+      items.push(it);
+    });
+  }
   return { ...t, items, src: (r[2] || []).map(source) };
 }
 
@@ -271,7 +287,7 @@ const guides = raw.guides.map((g) => {
       const need = k === 'RING' || k === 'TRINKET' ? 2 : 1;
       const pick = [];
       const rows = cats[0].rows.concat(...cats.slice(1).map((c) => c.rows));
-      for (const tier of [1, 2, 3, 4]) for (const r of rows) if (r.tier === tier && pick.length < need && !pick.includes(r.items[0].id)) pick.push(r.items[0].id);
+      for (const tier of [1, 2, 3, 4]) for (const r of rows) if (r.tier === tier) for (const it of r.items) if (!it.alt && pick.length < need && !pick.includes(it.id)) pick.push(it.id);
       if (k === 'MAIN') { doll[k] = [cats[0].rows.find((r) => r.tier === Math.min(...cats[0].rows.map((x) => x.tier)))?.items[0].id].filter(Boolean); if (cats[0].cat === '양손 무기') doll.TWOHAND = true; }
       else doll[k] = pick;
     }
