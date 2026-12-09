@@ -111,6 +111,42 @@
   .note { font-size: 11px; color: var(--ink2); background: var(--line); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; font-weight: 400; vertical-align: 1px; }
   .empty-msg { color: var(--ink3); padding: 20px 4px; }
 
+  /* 특성 */
+  .tb-pick { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+  .tb-cat { display: inline-flex; align-items: center; gap: 7px; }
+  .tb-k { font-size: 12.5px; color: var(--ink3); }
+  .tb { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px 16px; }
+  .tb-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 20px; }
+  .tb-t { flex: 1 1 520px; }
+  .tb-head h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .tb-head h3 small { color: var(--ink3); font-size: 12px; font-weight: 400; margin-left: 4px; }
+  .tb-pts { margin-top: 3px; font-size: 13px; color: var(--ink2); }
+  .tb-pts b { color: var(--ink); }
+  .tb-twin { color: var(--t2); }
+  .tb-note { margin: 9px 0 0; max-width: 860px; font-size: 13.5px; line-height: 1.6; color: #d4d7de; }
+  .tb-note small { color: var(--ink3); }
+  .tb-calc { font-size: 12.5px; color: var(--ink3); white-space: nowrap; }
+  .tb-calc:hover { color: var(--ink); }
+  .tt-wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .tt { background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px 12px; }
+  .tt.zero { opacity: .5; }
+  .tt-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+  .tt-h span:last-child { margin-left: auto; color: var(--ink2); font-size: 13px; }
+  .tt-ic { width: 22px; height: 22px; border-radius: 5px; background: #000 center/cover no-repeat; }
+  .tt-grid { display: grid; grid-template-columns: repeat(4, 40px); grid-template-rows: repeat(7, 40px); gap: 9px 12px; justify-content: center; }
+  .tal { position: relative; border-radius: 6px; border: 1.5px solid var(--line2); background: #000 center/cover no-repeat; filter: grayscale(1) brightness(.4); cursor: help; }
+  .tal.on { filter: none; border-color: #4fb35a; }
+  .tal.max { border-color: var(--t1); }
+  .tal i { position: absolute; right: -6px; bottom: -7px; padding: 1px 3px; border-radius: 4px; border: 1px solid var(--line2); background: var(--bg); color: #7fe07f; font: 700 10.5px/1.1 "Pretendard Variable", Pretendard, sans-serif; font-style: normal; }
+  .tal.max i { color: var(--t1); }
+  .tt-list { margin-top: 12px; font-size: 12.5px; line-height: 1.6; color: var(--ink2); }
+  .tt-list b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 980px) {
+    .tt-wrap { grid-template-columns: minmax(0, 1fr); }
+    .tt.zero .tt-grid, .tt.zero .tt-list { display: none; }
+    .tt.zero .tt-h { margin-bottom: 0; }
+  }
+
   /* 파밍 표 */
   .farm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; font-size: 13.5px; color: var(--ink2); }
   .farm-head b { color: var(--ink); }
@@ -214,7 +250,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>전문화별 BiS 장비</h1>
+    <h1>전문화별 BiS 장비 · 특성</h1>
     <nav class="topnav"><a href="./">DPS 비교</a><a href="./bis.html" class="on">BiS 장비</a></nav>
   </div>
   <div class="meta" id="meta">불러오는 중…</div>
@@ -238,7 +274,7 @@
       <p><b>등급</b> — <span class="tier t1" style="width:auto;padding:1px 6px">BiS</span> <span class="tier t2" style="width:auto;padding:1px 6px">좋음</span> <span class="tier t3" style="width:auto;padding:1px 6px">괜찮음</span> <span class="tier t4" style="width:auto;padding:1px 6px">대안</span> 네 단계. 「이론상」 같은 덧말은 옆에 작게.</p>
     </div>
     <div>
-      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 티어 = 직업 세트(티어 0) 부위별 얻는 곳. 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
+      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 티어 = 직업 세트(티어 0) 부위별 얻는 곳. 특성 = 가이드의 특성 빌드(범용성 높은 순 · 공격대·던전 → 공격대 → 던전 → 필드 → PvP), 아이콘에 마우스 = 한글 설명. 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
       <p><b>이름</b> — 와우헤드 한국어(포에버 → 클래식 → 불타는 성전). 공식 한글이 없는 포에버 신규 아이템은 영문 · 퀘스트 6개는 옮긴 이름. <b>호드 기준</b> — 얼라 전용(얼라 평판 · 얼라 PvP 세트 · 얼라 퀘스트 보상)은 빼고 호드 짝으로 보여 줌. <b>갱신</b> = 하루 1번 아침 6시쯤, 가이드가 바뀐 때만.</p>
     </div>
   </section>
@@ -293,7 +329,8 @@ const kc = (k) => `var(--k-${KIND[k] ? k : 'other'})`;
 let D = null;
 let T0BY = new Map(); // 티어 0 아이템 번호 → 그 부위(티어 탭 · 툴팁)
 let T0 = {}; // 0.5 티어 재료 = 직업 → 부위 → 티어 0 부위(data/t0.json · scripts/t0-build.mjs)
-const S = { g: null, b: 0, view: 'doll', slot: 'HEAD', tier: 1 };
+const S = { g: null, b: 0, view: 'doll', slot: 'HEAD', tier: 1, tb: 0 };
+let TAL = null; // 특성 빌드(data/talents.json · scripts/talent-build.mjs) — 「특성」 탭을 처음 열 때 받는다
 let CTX = new Map(); // 아이템 → 이 구성에서의 등급 · 부위 · 순위 · 얻는 곳
 let GOT = new Set(); // 얻은 아이템(파밍 표 체크) — 전문화와 상관없이 아이템 번호로
 try { GOT = new Set(JSON.parse(localStorage.getItem('bis.got') || '[]')); } catch (e) { GOT = new Set(); }
@@ -361,7 +398,8 @@ function readUrl() {
   const want = p.get('s') || localStorage.getItem('bis.s');
   S.g = D.guides.find((g) => g.id === want) || D.guides.find((g) => g.id === 'rogue/combat') || D.guides[0];
   S.b = Math.min(+(p.get('b') || 0), S.g.builds.length - 1);
-  S.view = ['farm', 'dungeon'].includes(p.get('v')) ? 'farm' : p.get('v') === 'tier' ? 'tier' : 'doll';
+  S.view = ['farm', 'dungeon'].includes(p.get('v')) ? 'farm' : ['tier', 'talent'].includes(p.get('v')) ? p.get('v') : 'doll';
+  S.tb = +(p.get('tb') || 0) || 0;
   S.slot = SLOT_KO[p.get('slot')] ? p.get('slot') : 'HEAD';
   S.tier = [1, 2, 4].includes(+p.get('t')) ? +p.get('t') : 1;
 }
@@ -372,6 +410,7 @@ function writeUrl() {
   if (S.view !== 'doll') p.set('v', S.view);
   if (S.view === 'doll' && S.slot !== 'HEAD') p.set('slot', S.slot);
   if (S.view === 'farm' && S.tier !== 1) p.set('t', S.tier);
+  if (S.view === 'talent' && S.tb) p.set('tb', S.tb);
   history.replaceState(null, '', '?' + p.toString());
   localStorage.setItem('bis.s', S.g.id);
 }
@@ -403,7 +442,7 @@ function renderSum() {
   $('sum').innerHTML = `<div class="sum-t"><b>${esc(guideName(S.g))} BiS ${slots.length}칸</b><span>${esc(dz)}</span></div>
     <div><div class="bar">${ks.map((k) => `<button type="button" data-jump="${k}" style="flex:${n[k]};background:${kc(k)}" title="${KIND[k]} ${n[k]}칸 — 파밍 표에서 보기" aria-label="${KIND[k]} ${n[k]}칸"></button>`).join('')}</div>
     <div class="legend">${ks.map((k) => `<button type="button" data-jump="${k}"><span class="dot" style="background:${kc(k)}"></span>${KIND[k]} ${n[k]}</button>`).join('')}</div></div>
-    <span class="seg" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button><button type="button" data-view="tier" aria-pressed="${S.view === 'tier'}">티어</button></span>`;
+    <span class="seg" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button><button type="button" data-view="tier" aria-pressed="${S.view === 'tier'}">티어</button><button type="button" data-view="talent" aria-pressed="${S.view === 'talent'}">특성</button></span>`;
 }
 
 // ---------- 장비칸 ----------
@@ -549,6 +588,47 @@ function renderTier() {
     <div class="fg-wrap">${html}</div>`;
 }
 
+// ---------- 특성 ----------
+// 와우헤드 포에버 talent-builds 가이드 = 전문화마다 빌드 여러 벌(scripts/talent-scrape · talent-build) · 범용성 순서(공격대·던전 → … → PvP)
+// 나무 = 4칸 × 7줄 · 찍은 칸 = 색 + 점수 · 안 찍은 칸 = 흐리게 · 아이콘에 마우스 = 한글 설명(와우헤드 포에버 한국어 툴팁)
+const MAX_PTS = 51; // 60레벨 = 51점(10레벨부터 1점씩)
+function loadTal() {
+  if (TAL) return Promise.resolve(TAL);
+  return fetch('data/talents.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ specs: {}, trees: {}, names: {} })).then((t) => (TAL = t));
+}
+function renderTalent() {
+  if (!TAL) { $('view').innerHTML = '<div class="empty-msg">특성 불러오는 중…</div>'; loadTal().then(() => { if (S.view === 'talent') render(); }); return; }
+  const sp = TAL.specs[S.g.id];
+  if (!sp || !sp.builds.length) { $('view').innerHTML = '<div class="empty-msg">이 전문화의 특성 가이드가 없습니다.</div>'; return; }
+  const bs = sp.builds;
+  if (!(S.tb < bs.length)) S.tb = 0;
+  const b = bs[S.tb];
+  const cats = [...new Set(bs.map((x) => x.cat))];
+  const chooser = cats.map((c) => `<div class="tb-cat"><span class="tb-k">${esc(c)}</span><span class="seg" role="group" aria-label="${esc(c)}">${
+    bs.map((x, i) => (x.cat === c ? `<button type="button" data-tb="${i}" aria-pressed="${i === S.tb}">${esc(x.name || '기본')}</button>` : '')).join('')}</span></div>`).join('');
+  const total = b.trees.reduce((n, t) => n + t.pts, 0);
+  const free = MAX_PTS - total;
+  const split = b.trees.map((t) => `${esc(TAL.trees[t.k].n)} <b>${t.pts}</b>`).join(' · ');
+  const twin = b.same != null ? bs[b.same] : null;
+  const calc = (b.calc || '').replace('https://www.wowhead.com/forever/', 'https://www.wowhead.com/forever/ko/');
+  const head = `<div class="tb-head"><div class="tb-t"><h3>${esc(b.cat)}${b.name ? ' · ' + esc(b.name) : ''}${b.en ? ` <small>${esc(b.en)}</small>` : ''}</h3>
+    <div class="tb-pts">${split} = ${total}점 · ${total + 9}레벨부터${free > 0 ? ` · 남는 ${free}점 = 가이드가 비워 둠(취향대로)` : ''}${twin ? ` · <span class="tb-twin">${esc(twin.cat)} 「${esc(twin.name || '기본')}」와 같은 배치</span>` : ''}</div>
+    ${b.note ? `<p class="tb-note">${esc(b.note)}${b.noteOld ? ' <small>(가이드가 바뀌기 전 설명)</small>' : ''}</p>` : ''}</div>
+    <a class="tb-calc" href="${esc(calc || sp.url)}" target="_blank" rel="noopener">${calc ? '와우헤드 계산기 · 찍는 순서 ↗' : '와우헤드 특성 가이드 ↗'}</a></div>`;
+  const trees = b.trees.map((t) => {
+    const L = TAL.trees[t.k];
+    const cells = L.t.map((x, i) => {
+      const [row, col, max, spell, icon] = x;
+      const p = +t.p[i];
+      return `<span class="tal${p ? ' on' : ''}${p && p === max ? ' max' : ''}" style="grid-row:${row + 1};grid-column:${col + 1};background-image:url(${ICON(icon, 'medium')})" data-tip="0" data-sp="${spell}" data-ic="${esc(icon)}" data-pt="${p}/${max}" data-tree="${esc(L.n)}" aria-label="${esc(TAL.names[spell] || '')} ${p}/${max}">${p ? `<i>${p}/${max}</i>` : ''}</span>`;
+    }).join('');
+    const picked = L.t.map((x, i) => (+t.p[i] ? `${esc(TAL.names[x[3]] || '?')} <b>${t.p[i]}</b>` : '')).filter(Boolean);
+    return `<section class="tt${t.pts ? '' : ' zero'}"><div class="tt-h"><span class="tt-ic" style="background-image:url(${ICON(L.icon, 'medium')})"></span><b>${esc(L.n)}</b><span>${t.pts}점</span></div>
+      <div class="tt-grid">${cells}</div>${picked.length ? `<div class="tt-list">${picked.join(' · ')}</div>` : ''}</section>`;
+  }).join('');
+  $('view').innerHTML = `<div class="tb-pick">${chooser}</div><div class="tb">${head}<div class="tt-wrap">${trees}</div></div>`;
+}
+
 // ---------- 툴팁 카드 ----------
 // 능력치 = 와우헤드 한국어 툴팁 자료(CORS 허용) · 받은 html 은 표·글자 태그만 남기고 다시 만든다
 //   판매 가격·획득처 줄은 빼고(맨 위 「어디서」가 대신) 드랍 확률만 받아 둔다
@@ -626,7 +706,31 @@ function place() {
   y = Math.max(m, Math.min(y, innerHeight - h - m));
   tip.style.left = `${x}px`; tip.style.top = `${y}px`;
 }
+const TS = new Map();
+const spLoad = (id) => {
+  if (!TS.has(id)) TS.set(id, fetch(`https://nether.wowhead.com/forever/tooltip/spell/${id}?locale=1`).then((r) => (r.ok ? r.json() : null))
+    .then((j) => (j && j.tooltip ? clean(j.tooltip, (TAL && TAL.names[id]) || '') : null)).catch(() => null));
+  return TS.get(id);
+};
+function spellBody(el, w) {
+  const id = +el.dataset.sp;
+  const name = (TAL && TAL.names[id]) || '';
+  return `<button type="button" class="x" aria-label="닫기">×</button><div class="hd"><span class="ic" style="--qc:var(--line2);background-image:url(${ICON(el.dataset.ic)})"></span>
+    <div class="wh">${w ? w.html : `<b>${esc(name)}</b><div class="wait">${w === null ? '설명을 불러오지 못했습니다' : '설명 불러오는 중…'}</div>`}</div></div>
+    <div class="foot"><span>${esc(el.dataset.tree)} 특성 · ${esc(el.dataset.pt)} 찍음</span></div>
+    <a class="open" href="${WHL('spell=' + id)}" target="_blank" rel="noopener">와우헤드에서 보기 ↗</a>`;
+}
 function showTip(el) {
+  if (el.dataset.sp) {
+    const key = 's' + el.dataset.sp;
+    tipFor = key; tipEl = el;
+    tip.innerHTML = spellBody(el, undefined);
+    tip.classList.add('on');
+    if (touch) $('sheetBg').classList.add('on');
+    place();
+    spLoad(+el.dataset.sp).then((w) => { if (tipFor !== key) return; tip.innerHTML = spellBody(el, w); place(); });
+    return;
+  }
   const id = +el.dataset.tip;
   tipFor = id; tipEl = el;
   tip.innerHTML = tipBody(id, undefined);
@@ -651,7 +755,7 @@ document.addEventListener('click', (ev) => {
   if (!touch) return;
   if (ev.target.closest('#tip .x') || ev.target.closest('#sheetBg')) { hideTip(); return; }
   if (ev.target.closest('input')) return;
-  const el = ev.target.closest('.rk [data-tip], .fr[data-tip]');
+  const el = ev.target.closest('.rk [data-tip], .fr[data-tip], .tal[data-tip]');
   if (!el) return;
   ev.preventDefault(); ev.stopPropagation();
   showTip(el);
@@ -664,7 +768,7 @@ function render() {
   renderPicker();
   buildCtx(S.g.builds[S.b]);
   renderSum();
-  if (S.view === 'doll') renderDoll(); else if (S.view === 'tier') renderTier(); else renderFarm();
+  if (S.view === 'doll') renderDoll(); else if (S.view === 'tier') renderTier(); else if (S.view === 'talent') renderTalent(); else renderFarm();
   writeUrl();
 }
 document.addEventListener('change', (ev) => {
@@ -681,11 +785,12 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('button');
   if (!t || t.closest('#tip')) return;
   let jump = '';
-  if (t.dataset.cls) { S.g = D.guides.filter((x) => x.cls === t.dataset.cls).sort((a, b) => SPEC_ORDER.indexOf(a.spec) - SPEC_ORDER.indexOf(b.spec))[0]; S.b = 0; }
-  else if (t.dataset.g) { S.g = D.guides.find((x) => x.id === t.dataset.g); S.b = 0; }
+  if (t.dataset.cls) { S.g = D.guides.filter((x) => x.cls === t.dataset.cls).sort((a, b) => SPEC_ORDER.indexOf(a.spec) - SPEC_ORDER.indexOf(b.spec))[0]; S.b = 0; S.tb = 0; }
+  else if (t.dataset.g) { S.g = D.guides.find((x) => x.id === t.dataset.g); S.b = 0; S.tb = 0; }
   else if (t.dataset.b != null) S.b = +t.dataset.b;
   else if (t.dataset.view) S.view = t.dataset.view;
   else if (t.dataset.tier) S.tier = +t.dataset.tier;
+  else if (t.dataset.tb != null) S.tb = +t.dataset.tb;
   else if (t.dataset.jump) { S.view = 'farm'; jump = t.dataset.jump; }
   else if (t.dataset.clear) { if (!confirm('파밍 표의 체크를 모두 지울까요? (모든 전문화 공통)')) return; GOT.clear(); saveGot(); }
   else if (t.dataset.slot) S.slot = t.dataset.slot;
