@@ -108,10 +108,36 @@ ST.SkinIt("Font", hint)
 ST.SkinIt("Font", barText)
 ST.SkinIt("ApplyBarFill", bar)
 
+-- 키 이름을 사람 말로(SPACE → 스페이스 · BUTTON3 → 마우스 가운데)
+local KEY_WORDS = {
+    SPACE = "스페이스", BUTTON1 = "마우스 왼쪽", BUTTON2 = "마우스 오른쪽", BUTTON3 = "마우스 가운데",
+    BUTTON4 = "마우스 4", BUTTON5 = "마우스 5", MOUSEWHEELUP = "휠 위", MOUSEWHEELDOWN = "휠 아래",
+    ENTER = "엔터", TAB = "탭", BACKSPACE = "백스페이스",
+}
+function M.KeyLabel(key)
+    if not key then return nil end
+    local mods, base = key:match("^(.-)([^%-]+)$")
+    mods = (mods or ""):gsub("CTRL%-", "Ctrl+"):gsub("ALT%-", "Alt+"):gsub("SHIFT%-", "Shift+")
+    return mods .. (KEY_WORDS[base] or base)
+end
+
+-- 한 키가 켜져 있으면 그 키 하나만 · 아니면 게임의 상호작용 키
 local function KeyHint()
+    if M.OneKeyArmed and M.OneKeyArmed() then
+        return "첨벙 소리가 나면 [" .. M.KeyLabel(DB().oneKey:upper()) .. "]"
+    end
     local key = GetBindingKey and GetBindingKey("INTERACTTARGET")
-    if key then return "첨벙 소리가 나면 [" .. key .. "] (상호작용 키)" end
+    if key then return "첨벙 소리가 나면 [" .. M.KeyLabel(key) .. "]" end
     return "첨벙 소리가 나면 찌를 우클릭"
+end
+
+-- 왼쪽 아이콘 = 낚시 주문 그림(주문 번호가 가려져 와도 이름으로) → 낚싯대 그림 → 기본 그림
+local function FishIcon()
+    local tex = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(FISHING_NAME)
+    if tex and not ST.Secret(tex) then return tex end
+    tex = GetInventoryItemTexture and GetInventoryItemTexture("player", 16)
+    if tex and not ST.Secret(tex) then return tex end
+    return ICON_FALLBACK
 end
 
 frame:SetScript("OnUpdate", function()
@@ -221,9 +247,7 @@ ev:SetScript("OnEvent", function(_, event, _, _, a3)
         M.OneKeyState(true)
         restoreToken = restoreToken + 1
         Boost()
-        local tex = (C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(a3))
-            or (GetSpellTexture and GetSpellTexture(a3)) or ICON_FALLBACK
-        icon:SetTexture(tex)
+        icon:SetTexture(FishIcon())
         if not moving then
             title:SetText("낚시 중")
             hint:SetText(KeyHint())
@@ -304,7 +328,8 @@ local function Arm(quiet)
     for name, value in pairs(INTERACT) do SetCV(name, value) end
     SetBind(fishing and "hook" or "cast")
     if not quiet then
-        ST.Say("fish", ("낚싯대 착용 — [%s] = 낚시 던지기 · 찌가 뜨면 [%s] = 낚기 · 낚싯대를 빼거나 전투가 시작되면 원래 키"):format(OneKey(), OneKey()))
+        local k = M.KeyLabel(OneKey())
+        ST.Say("fish", ("낚싯대 착용 — [%s] = 낚시 던지기 · 찌가 뜨면 [%s] = 낚기 · 낚싯대를 빼거나 전투가 시작되면 원래 키"):format(k, k))
     end
 end
 
@@ -317,6 +342,63 @@ local function Disarm(quiet)
     if was and not quiet then ST.Say("fish", "한 키 낚시 끝 — 키를 원래대로 되돌렸습니다") end
 end
 
+function M.OneKeyArmed() return armed end
+
+-- 키 정하기 단추(12-09 「타이핑이 아니라 누르는 키를 캡처」) — 누르면 「키를 누르세요」 → 다음에 누른 키(Ctrl·Alt·Shift 조합 · 마우스 가운데·4·5)
+--   ESC · 오른쪽 클릭 = 취소 · 전투 중엔 안 됨 · 설정 창 두 곳(Options · KitOptions)이 같이 씀
+local MOD_KEYS = { LSHIFT = 1, RSHIFT = 1, LCTRL = 1, RCTRL = 1, LALT = 1, RALT = 1, LMETA = 1, RMETA = 1 }
+local MOUSE_KEYS = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
+local function Mods()
+    return (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "")
+end
+function M.KeyCaptureButton(parent, w)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(w, 24)
+    b:RegisterForClicks("AnyUp")
+    ST.SkinIt("Button", b)
+    local listening = false
+    local function Show()
+        if listening then b:SetText("키를 누르세요 (ESC = 취소)") return end
+        local db = DB()
+        local k = db and type(db.oneKey) == "string" and db.oneKey ~= "" and M.KeyLabel(db.oneKey:upper())
+        b:SetText(k and ("[" .. k .. "]  바꾸기") or "키 정하기")
+    end
+    local function Stop()
+        listening = false
+        b:SetScript("OnKeyDown", nil)
+        b:EnableKeyboard(false)
+        Show()
+    end
+    local function Take(key)
+        local db = DB()
+        db.oneKey = key
+        db.oneKeyOn = true
+        Stop()
+        M.OneKeyRefresh()
+        ST.Say("fish", ("한 키 낚시 키 = [%s]"):format(M.KeyLabel(key)))
+    end
+    b:SetScript("OnClick", function(self, button)
+        if listening then
+            if MOUSE_KEYS[button] then Take(Mods() .. MOUSE_KEYS[button]) else Stop() end
+            return
+        end
+        if InCombatLockdown() then ST.Say("fish", "전투 중에는 키를 바꿀 수 없습니다") return end
+        listening = true
+        self:EnableKeyboard(true)
+        if self.SetPropagateKeyboardInput then self:SetPropagateKeyboardInput(false) end
+        self:SetScript("OnKeyDown", function(_, key)
+            if key == "ESCAPE" then Stop() return end
+            if MOD_KEYS[key] then return end -- Ctrl·Alt·Shift 만 누른 때 = 다음 키를 기다림
+            Take(Mods() .. key)
+        end)
+        Show()
+    end)
+    -- 마우스 가운데·4·5 는 RegisterForClicks("AnyUp") 이 OnClick 으로 보내 준다
+    b:SetScript("OnHide", function() if listening then Stop() end end)
+    b.Refresh = Show
+    Show()
+    return b
+end
 -- 채널 시작·멈춤 때 키 뜻 바꾸기(던지기 ↔ 낚기)
 function M.OneKeyState(hook)
     if armed then SetBind(hook and "hook" or "cast") end

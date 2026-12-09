@@ -120,9 +120,8 @@ local function Build()
     Input(c, 260, y, 170, 60, "되돌리기까지 기다림(초)", function() return tostring(FishingHelperDB.hold or 20) end,
         function(v) FishingHelperDB.hold = Num(v, 3, 600) or FishingHelperDB.hold end)
     y = y - 34
-    Btn(c, 4, y, 200, "상호작용 키로 찌 잡기 설정", function() ST.Fishing.SetupInteractKey() end)
     local moveBtn
-    moveBtn = Btn(c, 214, y, 160, "표시 위치 옮기기", function()
+    moveBtn = Btn(c, 4, y, 160, "표시 위치 옮기기", function()
         local on = ST.Fishing.ToggleMove()
         moveBtn:SetText(on and "위치 고정하기" or "표시 위치 옮기기")
     end)
@@ -130,8 +129,9 @@ local function Build()
     Check(c, 4, y, "한 키 낚시 (낚싯대를 끼면 이 키 = 던지기 · 낚기)",
         function() return FishingHelperDB.oneKeyOn end,
         function(v) FishingHelperDB.oneKeyOn = v; ST.Fishing.OneKeyRefresh() end)
-    Input(c, 400, y, 30, 90, "키", function() return FishingHelperDB.oneKey or "" end,
-        function(v) v = ST.Trim(v):upper(); if v ~= "" and v ~= FishingHelperDB.oneKey then FishingHelperDB.oneKey = v; ST.Fishing.OneKeyRefresh() end end)
+    local keyBtn = ST.Fishing.KeyCaptureButton(c, 190)
+    keyBtn:SetPoint("TOPLEFT", 400, y)
+    OnRefresh(keyBtn.Refresh)
     y = y - 34
     Check(c, 4, y, "낚싯대를 끼면 낚시 창 열기",
         function() return FishingHelperDB.autoPanel end,

@@ -171,7 +171,11 @@ function M.Refresh()
     elseif poleOn and not left and d.lure and Count(d.lure) > 0 then
         goBtn:SetText("미끼 바르기"); SetMacro(goBtn, "/use item:" .. d.lure .. "\n/use 16")
     elseif poleOn then
-        goBtn:SetText("던지기"); SetMacro(goBtn, "/cast " .. FISHING_NAME)
+        -- 한 키가 켜져 있으면 그 키도 같이 보여 준다(단추를 안 눌러도 키 하나로 던지기 · 낚기)
+        local fdb = FishingHelperDB
+        local k = fdb and fdb.oneKeyOn and type(fdb.oneKey) == "string" and fdb.oneKey ~= ""
+            and ST.Fishing and ST.Fishing.KeyLabel and ST.Fishing.KeyLabel(fdb.oneKey:upper())
+        goBtn:SetText(k and ("던지기 · 낚기 = [" .. k .. "]") or "던지기"); SetMacro(goBtn, "/cast " .. FISHING_NAME)
     else
         goBtn:SetText("낚싯대 없음"); SetMacro(goBtn, nil)
     end
