@@ -548,7 +548,7 @@ end
 
 -- 특성 점수가 많은 쪽으로 처음 고르기(1 조화 · 3 회복) · 냥꾼 = 야냥
 local function GuessSpec()
-    -- 특성 탭마다 점수 → 가장 많은 탭 = 그 탭 번호의 특성(같은 탭에 둘 = 야드(딜)·야드(탱) → 먼저 것)
+    -- 특성 탭마다 점수 → 가장 많은 탭 = 그 탭 번호의 특성(같은 탭에 둘 = 야딜·야탱 → 먼저 것)
     local best, bestPts = nil, -1
     if GetTalentTabInfo then
         for tab = 1, 3 do
