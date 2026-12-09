@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Souledge 길드 팩
+## Notes: 던전 들어가면 미터기 초기화 · 언더마인 주화·주간 퀘스트(/주화 · 보스 잡으면 주화 줍기 알림) · 낚시 도우미(/fish) — 설정 = /sk 또는 ESC > 설정 > 애드온
+## Author: Souledge
+## Version: 1.0.0
+## OptionalDeps: EllesmereUI, ForeverDungeonRoutes
+## SavedVariables: FishingHelperDB, MeterResetDB, CoinTrackerDB
+
+Core.lua
+MeterReset.lua
+Fishing.lua
+CoinTracker.lua
+KitOptions.lua

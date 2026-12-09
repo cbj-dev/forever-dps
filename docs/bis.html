@@ -11,7 +11,7 @@
 <style>
 /* VOICE  게임 도구 — 조용하고 촘촘하게, 장비 자체가 주인공
    IDEA   게임 안 캐릭터 창(장비칸) + 파밍 동선표(얻는 곳별) · 툴팁 맨 위 = 어디서 · 몇 순위
-   PICTURE 얻는 길 막대(던전·상인·퀘스트…) → 장비칸 / 파밍 표
+   PICTURE 보기 탭(장비칸 · 파밍 표 · 티어) + 얻는 곳 칩 → 장비칸 / 파밍 표
    COLOUR 짙은 먹색 바탕 · 아이템 등급 색 · 고른 직업 색 하나 · 얻는 길 색 일곱(글자와 함께)
    TYPE   Pretendard 한 벌(굵기로 위계)
    LAYOUT 노트북 = 장비칸 3열(왼쪽 9 · 순위 · 오른쪽 8) · 720px = 2열 + 순위 아래 · 휴대폰 = 칸 2열 → 순위 */
@@ -65,16 +65,19 @@
   .guide-link { margin-left: auto; font-size: 12.5px; color: var(--ink3); }
   .guide-link:hover { color: var(--ink); }
 
-  /* 얻는 길 요약 */
-  .sum { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; margin: 14px 0; padding: 12px 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
-  .sum-t b { display: block; font-size: 17px; }
-  .sum-t span { font-size: 12.5px; color: var(--ink2); }
-  .bar { display: flex; gap: 2px; height: 12px; border-radius: 4px; overflow: hidden; }
-  .bar button { border: 0; padding: 0; cursor: pointer; }
-  .bar button:hover { filter: brightness(1.25); }
-  .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 7px; font-size: 13px; color: var(--ink2); }
-  .legend button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
-  .legend button:hover { color: var(--ink); }
+
+  /* 보기 탭(장비칸 · 파밍 표 · 티어) + 얻는 곳 칩 — 12-09 「막대 그래프랑 장비칸/파밍 표/티어가 가시성이 안좋고 번잡」 → 막대·카드 은퇴 · 밑줄 탭 한 줄 + 오른쪽 작은 칩 */
+  .sum { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 24px; margin: 18px 0 16px; border-bottom: 1px solid var(--line); }
+  .vtabs { display: flex; gap: 2px; }
+  .vtabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 16px 10px; font-size: 15px; color: var(--ink2); cursor: pointer; }
+  .vtabs button:hover { color: var(--ink); }
+  .vtabs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--cc); }
+  .srcs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 9px; font-size: 12.5px; color: var(--ink3); }
+  .srcs > span { margin-right: 2px; }
+  .srcs button { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px 3px 8px; color: var(--ink2); cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+  .srcs button:hover { color: var(--ink); border-color: var(--line2); }
+  .srcs button b { color: var(--ink); font-weight: 700; }
+  .srcs .dot { margin: 0; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; flex: none; }
 
   /* 장비칸 */
@@ -272,7 +275,6 @@
   @media (max-width: 980px) {
     .doll { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .center { grid-column: 1 / -1; grid-row: 2; }
-    .sum { grid-template-columns: minmax(0, 1fr); }
     .rk, .rk-h { grid-template-columns: 52px 36px minmax(0, 1fr); }
     .rk-h span:last-child { display: none; }
     .rk .src { grid-column: 3; }
@@ -304,7 +306,7 @@
 <body>
 <header class="appbar"><div class="appbar-in">
   <a class="brand" href="./">WoW 포에버 도구</a>
-  <nav class="appnav" aria-label="페이지"><a href="./">DPS 비교</a><a href="./bis.html" id="navBis" data-nav="doll" aria-current="page">BiS 장비</a><a href="./bis.html?v=talent" id="navTal" data-nav="talent">특성</a></nav>
+  <nav class="appnav" aria-label="페이지"><a href="./">DPS 비교</a><a href="./bis.html" id="navBis" data-nav="doll" aria-current="page">BiS 장비</a><a href="./bis.html?v=talent" id="navTal" data-nav="talent">특성</a><a href="./addon.html">길드 애드온</a></nav>
 </div></header>
 <div class="wrap">
   <div class="top">
@@ -500,7 +502,7 @@ function renderNav() {
   $('sum').hidden = tal;
 }
 
-// ---------- 얻는 길 요약(막대 · 보기 바꾸기) ----------
+// ---------- 보기 탭 + 얻는 곳 칩 ----------
 function renderSum() {
   const slots = dollSlots();
   const n = {};
@@ -508,11 +510,15 @@ function renderSum() {
   const zones = new Set();
   for (const s of slots) { const c = CTX.get(s.id); const d = c && c.srcs.find((x) => x.kind === 'dungeon' && x.zone != null); if (d) zones.add(dunKey(d.zone, d.wing)); }
   const ks = KINDS.filter((k) => n[k]);
-  const dz = n.dungeon ? `던전 ${n.dungeon}칸 · ${zones.size}곳 — ${[...zones].map((k) => { const [z, w] = k.slice(1).split('-'); return dunName(+z, w || ''); }).filter(Boolean).join(' · ')}` : '던전에서 얻는 BiS 없음';
-  $('sum').innerHTML = `<div class="sum-t"><b>${esc(guideName(S.g))} BiS ${slots.length}칸</b><span>${esc(dz)}</span></div>
-    <div><div class="bar">${ks.map((k) => `<button type="button" data-jump="${k}" style="flex:${n[k]};background:${kc(k)}" title="${KIND[k]} ${n[k]}칸 — 파밍 표에서 보기" aria-label="${KIND[k]} ${n[k]}칸"></button>`).join('')}</div>
-    <div class="legend">${ks.map((k) => `<button type="button" data-jump="${k}"><span class="dot" style="background:${kc(k)}"></span>${KIND[k]} ${n[k]}</button>`).join('')}</div></div>
-    <span class="seg" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button><button type="button" data-view="tier" aria-pressed="${S.view === 'tier'}">티어</button></span>`;
+  const dn = [...zones].map((k) => { const [z, w] = k.slice(1).split('-'); return dunName(+z, w || ''); }).filter(Boolean);
+  // 던전 칩 = 2곳까지는 이름을 바로 · 더 많으면 「N곳」(이름은 마우스)
+  const chip = (k) => {
+    const extra = k === 'dungeon' && dn.length ? (dn.length <= 2 ? ' · ' + dn.join(' · ') : ` · ${dn.length}곳`) : '';
+    const title = (k === 'dungeon' && dn.length ? dn.join(' · ') + ' — ' : '') + '파밍 표에서 보기';
+    return `<button type="button" data-jump="${k}" title="${esc(title)}"><span class="dot" style="background:${kc(k)}"></span>${KIND[k]} <b>${n[k]}</b>${esc(extra)}</button>`;
+  };
+  $('sum').innerHTML = `<span class="vtabs" role="group" aria-label="보기"><button type="button" data-view="doll" aria-pressed="${S.view === 'doll'}">장비칸</button><button type="button" data-view="farm" aria-pressed="${S.view === 'farm'}">파밍 표</button><button type="button" data-view="tier" aria-pressed="${S.view === 'tier'}">티어</button></span>
+    <div class="srcs"><span>BiS ${slots.length}칸 얻는 곳</span>${ks.map(chip).join('')}</div>`;
 }
 
 // ---------- 장비칸 ----------
