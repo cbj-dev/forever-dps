@@ -49,7 +49,7 @@
   code { background: #1d212b; padding: 1px 6px; border-radius: 4px; font-size: 13px; color: #d4d7de; overflow-wrap: anywhere; }
 
   h3.sec { margin: 34px 0 12px; font-size: 18px; letter-spacing: -0.01em; }
-  .feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .feat h4 { margin: 0 0 6px; font-size: 16px; }
   .feat p { margin: 0 0 10px; color: #c9ccd3; font-size: 14px; }
   .feat ul { margin: 0; padding-left: 18px; color: var(--ink2); font-size: 13.5px; }
@@ -80,7 +80,7 @@
   <section class="get">
     <div class="box dl">
       <h2>받기</h2>
-      <p>던전 미터기 초기화 · 언더마인 주화 · 낚시 도우미 세 가지를 한 애드온으로.</p>
+      <p>비스 트래커 · 던전 미터기 초기화 · 언더마인 주화 · 낚시 도우미 네 가지를 한 애드온으로. 기능마다 <code>/sk</code> 에서 켜고 끌 수 있습니다.</p>
       <a class="btn" id="dl" href="addon/SouledgeKit.zip" download>SouledgeKit.zip 받기</a>
       <span class="small" id="ver">설치 도구 포함</span>
     </div>
@@ -96,6 +96,11 @@
 
   <h3 class="sec">들어 있는 것</h3>
   <section class="feats">
+    <div class="box feat">
+      <h4>비스 트래커</h4>
+      <p>전 직업 28개 특성의 와우헤드 포에버 BiS 가이드를 게임 안에서. 부위마다 BiS → 2 · 3순위 · 지금 낀 것 · 가방·은행에 있는 것 · <b>다음 목표</b> · 얻는 곳(던전·네임드 · 퀘스트 · 제작 · 평판).</p>
+      <ul><li>창 = <code>/비스</code> · 처음엔 지금 특성만 켜짐(특성을 바꾸면 따라감 · 창의 탭 체크로 바꿈)</li><li>아이템 툴팁에 비스 한 줄 · 주사위 · 전리품 창에 비스 템이 뜨면 알림</li><li>던전 저널이 없어도 됨(있으면 보스 칸에 표시)</li></ul>
+    </div>
     <div class="box feat">
       <h4>미터기 초기화</h4>
       <p>던전 · 공격대 · 전장에 새로 들어가면 데미지 미터기를 초기화할지 묻습니다. 죽어서 다시 뛰어 들어올 때와 <code>/reload</code> 때는 묻지 않습니다.</p>

@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
 const KIT = path.join(ROOT, 'addon', 'SouledgeKit');
 const ST = process.env.ST_DIR || 'C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/SouledgeTools';
-const SHARED = ['Core.lua', 'MeterReset.lua', 'Fishing.lua', 'FishingPanel.lua', 'CoinTracker.lua'];
+const SHARED = ['Core.lua', 'MeterReset.lua', 'Fishing.lua', 'FishingPanel.lua', 'CoinTracker.lua', 'BisData.lua', 'BisTracker.lua'];
 
 if (fs.existsSync(ST)) {
   for (const f of SHARED) fs.copyFileSync(path.join(ST, f), path.join(KIT, f));

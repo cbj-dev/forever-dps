@@ -88,15 +88,31 @@ local built = false
 local function Build()
     if built then return end
     built = true
-    local c = CreateFrame("Frame", nil, panel)
-    c:SetPoint("TOPLEFT", 12, -12)
-    c:SetSize(W, 760)
+    -- 내용이 길어 굴리기 창(12-09 비스 트래커 추가)
+    local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 12, -12)
+    scroll:SetPoint("BOTTOMRIGHT", -32, 12)
+    if scroll.ScrollBar then ST.SkinIt("ScrollBar", scroll.ScrollBar) end
+    local c = CreateFrame("Frame", nil, scroll)
+    c:SetSize(W, 1000)
+    scroll:SetScrollChild(c)
 
     local title = Font(c, "GameFontHighlightHuge", "Souledge 길드 팩")
     title:SetPoint("TOPLEFT", 4, -2)
-    local sub = Font(c, "GameFontDisableSmall", "미터기 초기화 · 언더마인 주화 · 낚시 도우미  —  /sk 로도 열립니다")
+    local sub = Font(c, "GameFontDisableSmall", "비스 트래커 · 미터기 초기화 · 언더마인 주화 · 낚시 도우미  —  /sk 로도 열립니다 · 기능마다 켜고 끌 수 있음")
     sub:SetPoint("TOPLEFT", 4, -28)
     local y = -60
+
+    y = Header(c, y, "비스 트래커", "전 직업 와우헤드 포에버 BiS 가이드 · 부위별 순위 · 지금 낀 것 · 다음 목표 · 얻는 곳 · 열기 = /비스 · 처음엔 지금 특성만 켜짐(특성을 바꾸면 따라감 · 창의 탭 체크로 바꿈)")
+    Check(c, 4, y, "툴팁에 비스 줄", function() return BisTrackerDB.tooltip end, function(v) BisTrackerDB.tooltip = v end)
+    Check(c, 150, y, "드랍 알림(주사위·전리품)", function() return BisTrackerDB.alert end, function(v) BisTrackerDB.alert = v end)
+    Check(c, 340, y, "업그레이드만", function() return BisTrackerDB.alertOnlyUpgrade end, function(v) BisTrackerDB.alertOnlyUpgrade = v end)
+    Check(c, 470, y, "소리", function() return BisTrackerDB.alertSound end, function(v) BisTrackerDB.alertSound = v end)
+    y = y - 34
+    Check(c, 4, y, "던전 저널·도감에 비스 표시", function() return BisTrackerDB.ejTag end, function(v) BisTrackerDB.ejTag = v end)
+    Btn(c, 280, y, 110, "창 열기", function() if ST.Bis then ST.Bis.Toggle() end end)
+    Btn(c, 400, y, 120, "알림 시험", function() if ST.Bis then ST.Bis.TestAlert() end end)
+    y = y - 50
 
     y = Header(c, y, "미터기 초기화", "던전·공격대·전장에 새로 들어가면 데미지 미터기(게임 기본 미터기 · 엘스미어 미터기)를 초기화 · 죽어서 뛰어 들어올 때·/reload 때는 안 함")
     Check(c, 4, y, "켜기", function() return MeterResetDB.on end, function(v) MeterResetDB.on = v end)
@@ -143,7 +159,7 @@ local function Build()
 end
 
 panel:SetScript("OnShow", function()
-    if not (MeterResetDB and CoinTrackerDB and FishingHelperDB) then return end
+    if not (MeterResetDB and CoinTrackerDB and FishingHelperDB and BisTrackerDB) then return end
     Build()
     for _, fn in ipairs(refreshers) do pcall(fn) end
 end)
