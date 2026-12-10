@@ -1,7 +1,7 @@
 {
- "changedAt": "2026-12-09T06:04:55.906Z",
- "prevChangedAt": "2026-12-07T11:54:02.251Z",
- "cliVersion": "v1.0.35",
+ "changedAt": "2026-12-10T09:56:46.116Z",
+ "prevChangedAt": "2026-12-09T06:04:55.906Z",
+ "cliVersion": "v1.0.36",
  "iterations": 20000,
  "iterationsAoe": 10000,
  "targetSets": [
@@ -12,6 +12,7 @@
  ],
  "failed": [],
  "history": [
+  "2026-12-09T060455.json",
   "2026-12-07T115402.json",
   "2026-12-07T024932.json",
   "2026-12-06T163917.json"
@@ -31,12 +32,12 @@
    "presetLabel": "Frost Incin",
    "race": "Human",
    "talents": "203205-5-053500011121331251",
-   "dps": 3374.5,
-   "sd": 54.8,
+   "dps": 3365.9,
+   "sd": 55.6,
    "err": 1.1,
    "duration": 180,
    "targets": 10,
-   "ratio": 3.86,
+   "ratio": 3.88,
    "prevDps": 3374.5
   },
   {
@@ -53,12 +54,12 @@
    "presetLabel": "Frost Med",
    "race": "Human",
    "talents": "2032250100003--053500001121331251",
-   "dps": 3366.8,
-   "sd": 51.7,
+   "dps": 3358.8,
+   "sd": 51.6,
    "err": 1,
    "duration": 180,
    "targets": 10,
-   "ratio": 3.85,
+   "ratio": 3.87,
    "prevDps": 3366.8
   },
   {
@@ -81,7 +82,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 2.62,
-   "prevDps": 2485.2
+   "prevDps": 2764.3
   },
   {
    "id": "warlock/dps::::Destro::10",
@@ -103,7 +104,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 3.05,
-   "prevDps": 2784
+   "prevDps": 2761.3
   },
   {
    "id": "warlock/dps::::Demo (Fire Brand)::10",
@@ -169,7 +170,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 2.53,
-   "prevDps": 2418.8
+   "prevDps": 2413.2
   },
   {
    "id": "hunter/dps::::SV Weave::10",
@@ -235,7 +236,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.87,
-   "prevDps": 1866.1
+   "prevDps": 1857
   },
   {
    "id": "shaman/enhancement::::Default::5",
@@ -257,7 +258,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.74,
-   "prevDps": 1678.3
+   "prevDps": 1830.3
   },
   {
    "id": "mage/dps::Frost::Frost Med::5",
@@ -273,35 +274,13 @@
    "presetLabel": "Frost Med",
    "race": "Human",
    "talents": "2032250100003--053500001121331251",
-   "dps": 1761.1,
-   "sd": 62.6,
-   "err": 1.2,
+   "dps": 1753.8,
+   "sd": 64.3,
+   "err": 1.3,
    "duration": 180,
    "targets": 5,
-   "ratio": 2.01,
+   "ratio": 2.02,
    "prevDps": 1761.1
-  },
-  {
-   "id": "mage/dps::Frost::Frost Incin::5",
-   "page": "mage/dps",
-   "cls": "Mage",
-   "clsKo": "마법사",
-   "pageNote": "",
-   "tree": "frost",
-   "treeKo": "냉기",
-   "points": "12/5/34",
-   "group": "Frost",
-   "preset": "Frost Incin",
-   "presetLabel": "Frost Incin",
-   "race": "Human",
-   "talents": "203205-5-053500011121331251",
-   "dps": 1741,
-   "sd": 70.7,
-   "err": 1.4,
-   "duration": 180,
-   "targets": 5,
-   "ratio": 1.99,
-   "prevDps": 1741
   },
   {
    "id": "hunter/dps::::MM::10",
@@ -323,7 +302,29 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.79,
-   "prevDps": 1743.1
+   "prevDps": 1736.3
+  },
+  {
+   "id": "mage/dps::Frost::Frost Incin::5",
+   "page": "mage/dps",
+   "cls": "Mage",
+   "clsKo": "마법사",
+   "pageNote": "",
+   "tree": "frost",
+   "treeKo": "냉기",
+   "points": "12/5/34",
+   "group": "Frost",
+   "preset": "Frost Incin",
+   "presetLabel": "Frost Incin",
+   "race": "Human",
+   "talents": "203205-5-053500011121331251",
+   "dps": 1733.1,
+   "sd": 70.8,
+   "err": 1.4,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 2,
+   "prevDps": 1741
   },
   {
    "id": "hunter/dps::::SV Weave::5",
@@ -455,7 +456,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.68,
-   "prevDps": 1601.5
+   "prevDps": 1588.8
   },
   {
    "id": "hunter/dps::::SV::10",
@@ -499,7 +500,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.73,
-   "prevDps": 1512.8
+   "prevDps": 1570.1
   },
   {
    "id": "hunter/dps::::SV Weave::3",
@@ -609,7 +610,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.38,
-   "prevDps": 1354.3
+   "prevDps": 1457.3
   },
   {
    "id": "warrior/dps::Fury 2H::Pre-BiS::5",
@@ -653,7 +654,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.48,
-   "prevDps": 1441.2
+   "prevDps": 1434.4
   },
   {
    "id": "shaman/elemental::::Default::3",
@@ -741,7 +742,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.43,
-   "prevDps": 1374
+   "prevDps": 1368.4
   },
   {
    "id": "paladin/retribution::::Unsealed Wrath::5",
@@ -807,7 +808,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.4,
-   "prevDps": 1358.5
+   "prevDps": 1351.7
   },
   {
    "id": "warrior/dps::Fury::Pre-BiS::3",
@@ -873,7 +874,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.39,
-   "prevDps": 1326.3
+   "prevDps": 1313.6
   },
   {
    "id": "warrior/dps::Fury 2H::Pre-BiS::3",
@@ -917,7 +918,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.3,
-   "prevDps": 1294.4
+   "prevDps": 1285.3
   },
   {
    "id": "hunter/dps::::SV::5",
@@ -961,7 +962,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.31,
-   "prevDps": 1252.5
+   "prevDps": 1239.8
   },
   {
    "id": "warrior/dps::Arms::Pre-BiS::3",
@@ -1049,7 +1050,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.17,
-   "prevDps": 1187.2
+   "prevDps": 1203
   },
   {
    "id": "paladin/retribution::::Unsealed Wrath::3",
@@ -1093,7 +1094,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.15,
-   "prevDps": 1167.9
+   "prevDps": 1183.9
   },
   {
    "id": "rogue/dps::::Combat SS::10",
@@ -1115,7 +1116,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.18,
-   "prevDps": 1178
+   "prevDps": 1178.8
   },
   {
    "id": "rogue/dps::::Combat Venom::3",
@@ -1137,7 +1138,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.14,
-   "prevDps": 1160.4
+   "prevDps": 1176.7
   },
   {
    "id": "rogue/dps::::Subtlety Death Mark::10",
@@ -1159,7 +1160,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.03,
-   "prevDps": 1160.3
+   "prevDps": 1169.3
   },
   {
    "id": "rogue/dps::::Combat SS::5",
@@ -1181,7 +1182,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.16,
-   "prevDps": 1159.6
+   "prevDps": 1160.3
   },
   {
    "id": "rogue/dps::::Combat SS::3",
@@ -1203,7 +1204,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.15,
-   "prevDps": 1152.6
+   "prevDps": 1153.3
   },
   {
    "id": "rogue/dps::::Subtlety Death Mark::5",
@@ -1225,7 +1226,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.01,
-   "prevDps": 1143.8
+   "prevDps": 1151.7
   },
   {
    "id": "rogue/dps::::Subtlety Death Mark::3",
@@ -1247,7 +1248,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.01,
-   "prevDps": 1137.5
+   "prevDps": 1144.8
   },
   {
    "id": "warlock/dps::::Demo (Fire Brand)::3",
@@ -1291,7 +1292,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1131.4
+   "prevDps": 1137.7
   },
   {
    "id": "druid/balance::::Default::3",
@@ -1316,28 +1317,6 @@
    "prevDps": 1125.1
   },
   {
-   "id": "mage/dps::Frost::Frost Med::3",
-   "page": "mage/dps",
-   "cls": "Mage",
-   "clsKo": "마법사",
-   "pageNote": "",
-   "tree": "frost",
-   "treeKo": "냉기",
-   "points": "18/0/33",
-   "group": "Frost",
-   "preset": "Frost Med",
-   "presetLabel": "Frost Med",
-   "race": "Human",
-   "talents": "2032250100003--053500001121331251",
-   "dps": 1123.3,
-   "sd": 47.3,
-   "err": 0.9,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1.28,
-   "prevDps": 1123.3
-  },
-  {
    "id": "warlock/dps::::Destro::3",
    "page": "warlock/dps",
    "cls": "Warlock",
@@ -1357,7 +1336,29 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.24,
-   "prevDps": 1122
+   "prevDps": 1120.5
+  },
+  {
+   "id": "mage/dps::Frost::Frost Med::3",
+   "page": "mage/dps",
+   "cls": "Mage",
+   "clsKo": "마법사",
+   "pageNote": "",
+   "tree": "frost",
+   "treeKo": "냉기",
+   "points": "18/0/33",
+   "group": "Frost",
+   "preset": "Frost Med",
+   "presetLabel": "Frost Med",
+   "race": "Human",
+   "talents": "2032250100003--053500001121331251",
+   "dps": 1118.1,
+   "sd": 47.5,
+   "err": 0.9,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1.29,
+   "prevDps": 1123.3
   },
   {
    "id": "hunter/dps::::SV Melee::3",
@@ -1379,29 +1380,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.13,
-   "prevDps": 1127.1
-  },
-  {
-   "id": "mage/dps::Frost::Frost Incin::3",
-   "page": "mage/dps",
-   "cls": "Mage",
-   "clsKo": "마법사",
-   "pageNote": "",
-   "tree": "frost",
-   "treeKo": "냉기",
-   "points": "12/5/34",
-   "group": "Frost",
-   "preset": "Frost Incin",
-   "presetLabel": "Frost Incin",
-   "race": "Human",
-   "talents": "203205-5-053500011121331251",
-   "dps": 1116.7,
-   "sd": 44,
-   "err": 0.9,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1.28,
-   "prevDps": 1116.7
+   "prevDps": 1117.6
   },
   {
    "id": "rogue/dps::::Combat BS::10",
@@ -1423,7 +1402,29 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.18,
-   "prevDps": 1118.5
+   "prevDps": 1115.7
+  },
+  {
+   "id": "mage/dps::Frost::Frost Incin::3",
+   "page": "mage/dps",
+   "cls": "Mage",
+   "clsKo": "마법사",
+   "pageNote": "",
+   "tree": "frost",
+   "treeKo": "냉기",
+   "points": "12/5/34",
+   "group": "Frost",
+   "preset": "Frost Incin",
+   "presetLabel": "Frost Incin",
+   "race": "Human",
+   "talents": "203205-5-053500011121331251",
+   "dps": 1112,
+   "sd": 43.6,
+   "err": 0.9,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1.28,
+   "prevDps": 1116.7
   },
   {
    "id": "rogue/dps::::Hemo Seal Fate::10",
@@ -1445,7 +1446,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.03,
-   "prevDps": 1108.9
+   "prevDps": 1110.7
   },
   {
    "id": "druid/feralcat::::Default::10",
@@ -1489,7 +1490,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.15,
-   "prevDps": 1098.5
+   "prevDps": 1095.2
   },
   {
    "id": "rogue/dps::::Hemo Seal Fate::5",
@@ -1511,7 +1512,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.01,
-   "prevDps": 1091.9
+   "prevDps": 1093.8
   },
   {
    "id": "rogue/dps::::Combat BS::3",
@@ -1533,7 +1534,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.15,
-   "prevDps": 1090.4
+   "prevDps": 1087.9
   },
   {
    "id": "rogue/dps::::Asn Muti::10",
@@ -1555,7 +1556,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.04,
-   "prevDps": 1088.2
+   "prevDps": 1086.9
   },
   {
    "id": "rogue/dps::::Hemo Seal Fate::3",
@@ -1577,7 +1578,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.01,
-   "prevDps": 1084
+   "prevDps": 1085.5
   },
   {
    "id": "rogue/dps::::Hemo Seal Fate::1",
@@ -1599,7 +1600,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1077.3
+   "prevDps": 1079.3
   },
   {
    "id": "rogue/dps::::Asn Muti::5",
@@ -1621,7 +1622,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.02,
-   "prevDps": 1067.8
+   "prevDps": 1066.9
   },
   {
    "id": "hunter/dps::::SV Weave::1",
@@ -1687,7 +1688,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.01,
-   "prevDps": 1059.8
+   "prevDps": 1057.5
   },
   {
    "id": "shaman/enhancement::::Default::1",
@@ -1709,7 +1710,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1006.9
+   "prevDps": 1054.8
   },
   {
    "id": "rogue/dps::::Asn Muti::1",
@@ -1731,7 +1732,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1051.7
+   "prevDps": 1049.6
   },
   {
    "id": "druid/feralcat::::Default::3",
@@ -1775,7 +1776,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1030.2
+   "prevDps": 1029.2
   },
   {
    "id": "warlock/dps::::SM/Ruin::10",
@@ -1797,7 +1798,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.25,
-   "prevDps": 1035.3
+   "prevDps": 1028.3
   },
   {
    "id": "warlock/dps::::Demo (Shadow Brand)::3",
@@ -1819,7 +1820,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.08,
-   "prevDps": 1032.7
+   "prevDps": 1027.2
   },
   {
    "id": "druid/feralcat::::Default::1",
@@ -1885,7 +1886,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1000
+   "prevDps": 1001.1
   },
   {
    "id": "hunter/dps::::SV Melee::1",
@@ -1907,7 +1908,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1001.7
+   "prevDps": 992.2
   },
   {
    "id": "warrior/dps::Fury::Pre-BiS::1",
@@ -1973,7 +1974,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 974.9
+   "prevDps": 968.1
   },
   {
    "id": "warrior/dps::Fury 2H::Pre-BiS::1",
@@ -2061,7 +2062,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 959.9
+   "prevDps": 954.4
   },
   {
    "id": "paladin/retribution::::Holy Shock::1",
@@ -2105,7 +2106,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 947.5
+   "prevDps": 948.9
   },
   {
    "id": "mage/dps::Fire::Fire::5",
@@ -2215,7 +2216,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 958.5
+   "prevDps": 945.7
   },
   {
    "id": "mage/dps::Arcane::Arcane Fire::1",
@@ -2231,13 +2232,13 @@
    "presetLabel": "Arcane Fire",
    "race": "Human",
    "talents": "050205203100311531-525000012001-003",
-   "dps": 938.4,
-   "sd": 42.6,
+   "dps": 937,
+   "sd": 42.5,
    "err": 0.6,
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 933.6
+   "prevDps": 938.4
   },
   {
    "id": "mage/dps::Arcane::Arcane Fire::5",
@@ -2253,35 +2254,13 @@
    "presetLabel": "Arcane Fire",
    "race": "Human",
    "talents": "050205203100311531-525000012001-003",
-   "dps": 938.2,
-   "sd": 43,
+   "dps": 937,
+   "sd": 42.8,
    "err": 0.8,
    "duration": 180,
    "targets": 5,
    "ratio": 1,
-   "prevDps": 933.6
-  },
-  {
-   "id": "mage/dps::Arcane::Arcane Fire::3",
-   "page": "mage/dps",
-   "cls": "Mage",
-   "clsKo": "마법사",
-   "pageNote": "",
-   "tree": "arcane",
-   "treeKo": "비전",
-   "points": "32/16/3",
-   "group": "Arcane",
-   "preset": "Arcane Fire",
-   "presetLabel": "Arcane Fire",
-   "race": "Human",
-   "talents": "050205203100311531-525000012001-003",
-   "dps": 937.6,
-   "sd": 43.2,
-   "err": 0.8,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1,
-   "prevDps": 933
+   "prevDps": 938.2
   },
   {
    "id": "mage/dps::Arcane::Arcane Fire::10",
@@ -2297,13 +2276,35 @@
    "presetLabel": "Arcane Fire",
    "race": "Human",
    "talents": "050205203100311531-525000012001-003",
-   "dps": 937.5,
-   "sd": 43,
+   "dps": 936.3,
+   "sd": 43.1,
    "err": 0.8,
    "duration": 180,
    "targets": 10,
    "ratio": 1,
-   "prevDps": 933.1
+   "prevDps": 937.5
+  },
+  {
+   "id": "mage/dps::Arcane::Arcane Fire::3",
+   "page": "mage/dps",
+   "cls": "Mage",
+   "clsKo": "마법사",
+   "pageNote": "",
+   "tree": "arcane",
+   "treeKo": "비전",
+   "points": "32/16/3",
+   "group": "Arcane",
+   "preset": "Arcane Fire",
+   "presetLabel": "Arcane Fire",
+   "race": "Human",
+   "talents": "050205203100311531-525000012001-003",
+   "dps": 936.1,
+   "sd": 43,
+   "err": 0.8,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1,
+   "prevDps": 937.6
   },
   {
    "id": "warrior/dps::Arms::Pre-BiS::1",
@@ -2347,7 +2348,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.11,
-   "prevDps": 922.8
+   "prevDps": 912.5
   },
   {
    "id": "priest/dps::::Shadow::3",
@@ -2435,7 +2436,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 908.8
+   "prevDps": 906.1
   },
   {
    "id": "priest/dps::::Shadow::5",
@@ -2605,8 +2606,8 @@
    "presetLabel": "Frost Med",
    "race": "Human",
    "talents": "2032250100003--053500001121331251",
-   "dps": 875.4,
-   "sd": 53.5,
+   "dps": 868.5,
+   "sd": 52.4,
    "err": 0.7,
    "duration": 180,
    "targets": 1,
@@ -2627,8 +2628,8 @@
    "presetLabel": "Frost Incin",
    "race": "Human",
    "talents": "203205-5-053500011121331251",
-   "dps": 874.6,
-   "sd": 56.8,
+   "dps": 867.3,
+   "sd": 55.7,
    "err": 0.8,
    "duration": 180,
    "targets": 1,
@@ -2655,7 +2656,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.06,
-   "prevDps": 877.6
+   "prevDps": 867
   },
   {
    "id": "mage/dps::Arcane::Arcane::10",
@@ -2671,35 +2672,13 @@
    "presetLabel": "Arcane",
    "race": "Human",
    "talents": "050205223101311531-5500003-003",
-   "dps": 825.3,
-   "sd": 37.3,
+   "dps": 824,
+   "sd": 37.1,
    "err": 0.7,
    "duration": 180,
    "targets": 10,
    "ratio": 1,
-   "prevDps": 820.9
-  },
-  {
-   "id": "mage/dps::Arcane::Arcane::3",
-   "page": "mage/dps",
-   "cls": "Mage",
-   "clsKo": "마법사",
-   "pageNote": "",
-   "tree": "arcane",
-   "treeKo": "비전",
-   "points": "35/13/3",
-   "group": "Arcane",
-   "preset": "Arcane",
-   "presetLabel": "Arcane",
-   "race": "Human",
-   "talents": "050205223101311531-5500003-003",
-   "dps": 825.2,
-   "sd": 37.1,
-   "err": 0.7,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1,
-   "prevDps": 820.8
+   "prevDps": 825.3
   },
   {
    "id": "mage/dps::Arcane::Arcane::1",
@@ -2715,13 +2694,35 @@
    "presetLabel": "Arcane",
    "race": "Human",
    "talents": "050205223101311531-5500003-003",
-   "dps": 825.1,
-   "sd": 37.2,
+   "dps": 823.9,
+   "sd": 36.9,
    "err": 0.5,
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 820.9
+   "prevDps": 825.1
+  },
+  {
+   "id": "mage/dps::Arcane::Arcane::3",
+   "page": "mage/dps",
+   "cls": "Mage",
+   "clsKo": "마법사",
+   "pageNote": "",
+   "tree": "arcane",
+   "treeKo": "비전",
+   "points": "35/13/3",
+   "group": "Arcane",
+   "preset": "Arcane",
+   "presetLabel": "Arcane",
+   "race": "Human",
+   "talents": "050205223101311531-5500003-003",
+   "dps": 823.6,
+   "sd": 36.8,
+   "err": 0.7,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1,
+   "prevDps": 825.2
   },
   {
    "id": "mage/dps::Arcane::Arcane::5",
@@ -2737,13 +2738,13 @@
    "presetLabel": "Arcane",
    "race": "Human",
    "talents": "050205223101311531-5500003-003",
-   "dps": 825,
-   "sd": 36.8,
+   "dps": 823.6,
+   "sd": 36.7,
    "err": 0.7,
    "duration": 180,
    "targets": 5,
    "ratio": 1,
-   "prevDps": 821
+   "prevDps": 825
   },
   {
    "id": "warlock/dps::::SM/Ruin::1",
@@ -2765,7 +2766,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 830.5
+   "prevDps": 819.4
   },
   {
    "id": "hunter/dps::::SV::1",
