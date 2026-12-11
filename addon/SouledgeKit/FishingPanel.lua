@@ -15,7 +15,7 @@ local LURES = { [6529] = true, [6530] = true, [6532] = true, [6533] = true, [681
     [34861] = true, [46006] = true, [62673] = true, [68049] = true }
 local ICON = 36
 local db, me
-local frame, poleRow, lureRow, lureText, goBtn, backBtn
+local frame, poleRow, lureRow, lureText, goBtn, backBtn, skillText
 local poleBtns, lureBtns = {}, {}
 local dirty = false
 
@@ -68,6 +68,32 @@ local function RememberWeapons()
     if mh and not IsPole(mh) then
         me.weapons = { mh, GetInventoryItemID("player", 17) }
     end
+end
+
+-- 낚시 숙련(12-12 「낚시창에 현재 내 낚시숙련도 표기」) = 숙련 · 최대 · 더해진 몫(미끼 · 장비)
+local FISHING_LINE = 356
+local function FishSkill()
+    if GetProfessions and GetProfessionInfo then
+        local a, b, c, d, e = GetProfessions()
+        for _, i in pairs({ a, b, c, d, e }) do
+            local _, _, rank, max, _, _, line, mod = GetProfessionInfo(i)
+            if line == FISHING_LINE then return rank, max, mod end
+        end
+    end
+    if GetNumSkillLines and GetSkillLineInfo then
+        for i = 1, GetNumSkillLines() do
+            local name, header, _, rank, _, mod, max = GetSkillLineInfo(i)
+            if not header and (name == FISHING_NAME or name == "Fishing") then return rank, max, mod end
+        end
+    end
+end
+local function ShowSkill()
+    if not skillText then return end
+    local rank, max, mod = FishSkill()
+    if not rank or ST.Secret(rank) then skillText:SetText("|cff999999낚시 안 배움|r") return end
+    local t = ("숙련 |cffffffff%d|r / %d"):format(rank, max or 0)
+    if type(mod) == "number" and mod > 0 then t = t .. (" |cff40ff40(+%d = %d)|r"):format(mod, rank + mod) end
+    skillText:SetText(t)
 end
 
 local function LureLeft()
@@ -192,6 +218,7 @@ end
 
 function M.Tick()
     if not frame or not frame:IsShown() then return end
+    ShowSkill()
     local left = IsPole(MainHand()) and LureLeft()
     if left then
         lureText:SetText(("미끼 %d:%02d 남음"):format(math.floor(left / 60), math.floor(left % 60)))
@@ -248,6 +275,9 @@ local function Build()
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText("낚시")
     ST.SkinIt("Font", title)
+    skillText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    skillText:SetPoint("LEFT", title, "RIGHT", 10, -1)
+    ST.SkinIt("Font", skillText)
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", 2, 2)
     close:SetScript("OnClick", function() M.Toggle(false) end)

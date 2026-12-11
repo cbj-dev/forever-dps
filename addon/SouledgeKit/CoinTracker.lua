@@ -49,6 +49,23 @@ end
 local function ItemCount() return (GetItemCount and GetItemCount(ITEM, true)) or 0 end
 local function Have() return CurCount() + ItemCount() end
 
+-- 기록(12-10 「주화 루팅한 거 … 로그 좀 기록하게 해서 나중에 기록분석」) — CoinTrackerDB.log · 최근 500줄 · 모든 캐릭터 한 줄로
+--   보스 처치(성공·실패 · 번호 · 이름 · 던전 · 찾은 줄) · 주화 늘어남/줄어듦(화폐 · 가방 · 어느 보스에 붙였나) · 알림 · 접속
+--   /주화 기록 = 최근 15줄 · /주화 기록 비우기 · 파일 = WTF\Account\<계정>\SavedVariables\SouledgeTools.lua (/reload·종료 때)
+local LOG_MAX = 500
+local function Log(fmt, ...)
+    if not db then return end
+    db.log = db.log or {}
+    local ok, line = pcall(string.format, fmt, ...)
+    if not ok then line = tostring(fmt) end
+    local who = UnitName("player") or "?"
+    local inInst, kind = IsInInstance()
+    local where = inInst and ((GetInstanceInfo()) or kind) or (GetRealZoneText and GetRealZoneText() or "밖")
+    table.insert(db.log, ("%s %s Lv%d [%s] %s"):format(date("%m-%d %H:%M:%S"), who, UnitLevel("player") or 0, tostring(where), line))
+    while #db.log > LOG_MAX do table.remove(db.log, 1) end
+end
+M.Log = Log
+
 -- 오늘 기록(이 캐릭터) = { [줄 열쇠] = { done = 직접 체크, bosses = { [이름] = { t, coin } } } }
 local function Today()
     me.days = me.days or {}
@@ -199,6 +216,52 @@ local function PickAlert(rec, boss, n)
     end)
 end
 
+-- 어느 시체에서 주웠나(12-10 「이미 먹었는데 인지 못함」) — 할리콘을 잡고 줍기 전에 기즈룰을 잡으면
+--   할리콘 주화가 「마지막에 잡은 보스」(기즈룰)에 붙었다 → 전리품 창의 주화 칸 출처(시체 GUID)로 보스를 찾는다
+local kills = {}   -- 최근 처치 { rec, boss, enc, guid, t }
+local lootPick     -- { rec, boss, t } — 방금 연 전리품 창의 주화 주인
+local function DeadGUID(names)
+    for _, u in ipairs({ "target", "mouseover", "focus" }) do
+        if UnitExists(u) and UnitIsDead(u) then
+            local g, n = Plain(UnitGUID(u)), Plain(UnitName(u))
+            if g and n then for _, want in ipairs(names) do if want and n == want then return g end end end
+        end
+    end
+end
+local function KillByName(n)
+    if not n then return nil end
+    for i = #kills, 1, -1 do local k = kills[i]; if k.boss == n or k.enc == n then return k end end
+end
+local function IsCoinSlot(i)
+    local link = Plain(GetLootSlotLink and GetLootSlotLink(i))
+    if type(link) == "string" and (link:find("currency:" .. CURRENCY, 1, true) or link:find("item:" .. ITEM, 1, true)) then return true end
+    local _, name = GetLootSlotInfo(i)
+    name = Plain(name)
+    return type(name) == "string" and name:find("언더마인", 1, true) ~= nil
+end
+local function OnLootOpened()
+    lootPick = nil
+    for i = 1, (GetNumLootItems and GetNumLootItems() or 0) do
+        if IsCoinSlot(i) then
+            local src = { GetLootSourceInfo(i) }
+            for j = 1, #src, 2 do
+                local g = Plain(src[j])
+                local hit
+                if g then
+                    for x = #kills, 1, -1 do if kills[x].guid == g then hit = kills[x]; break end end
+                    if not hit then
+                        for _, u in ipairs({ "mouseover", "target" }) do
+                            if Plain(UnitGUID(u)) == g then hit = KillByName(Plain(UnitName(u))); if hit then hit.guid = g end; break end
+                        end
+                    end
+                end
+                Log("전리품 창 · 주화 칸 %d · 출처 %s → %s", i, tostring(g), hit and hit.boss or "못 찾음")
+                if hit then lootPick = { rec = hit.rec, boss = hit.boss, t = GetTime() }; return end
+            end
+        end
+    end
+end
+
 local function Kill(encID, encName)
     local inst = Here()
     if not inst then return end
@@ -207,12 +270,19 @@ local function Kill(encID, encName)
     boss = boss or encName or "(보스 이름 모름)"
     local slot = Slot(key)
     local had = slot.bosses[boss] and (slot.bosses[boss].coin or 0) > 0
+    Log("보스 처치 · %s(번호 %s) → 줄 %s%s · 오늘 이미 받음 = %s", tostring(boss), tostring(encID), tostring(key), r and "" or "(목록에 없음)", had and "예" or "아니오")
     slot.bosses[boss] = slot.bosses[boss] or { t = time() }
     lastKill = { rec = slot.bosses[boss], t = GetTime() }
+    if encID or encName then
+        local g = DeadGUID({ boss, encName })
+        kills[#kills + 1] = { rec = slot.bosses[boss], boss = boss, enc = encName, guid = g, t = GetTime() }
+        while #kills > 15 do table.remove(kills, 1) end
+    end
     -- 줍기 알림 = 목록에 있는 던전 보스 · 52레벨 이상 · 오늘 이 보스 주화를 아직 안 받음 · 마지막 보스 3개 · 다른 보스 1개
     if encID and r and not had and db.alert ~= false and (UnitLevel("player") or 0) >= MIN_LEVEL then
         local n
         if #r.bosses > 0 then n = (r.bosses[#r.bosses].name == boss) and 3 or 1 end
+        Log("줍기 알림 · %s · 예상 %s개", tostring(boss), tostring(n))
         PickAlert(lastKill.rec, boss, n)
     end
     Paint()
@@ -220,11 +290,22 @@ end
 
 local function Gain(n)
     if n <= 0 then return end
+    if lootPick and GetTime() - lootPick.t < 10 then
+        lootPick.rec.coin = (lootPick.rec.coin or 0) + n
+        Log("주화 +%d → 시체로 찾음 「%s」 · 이 보스 누계 %d", n, tostring(lootPick.boss), lootPick.rec.coin)
+        lootPick = nil
+        Paint()
+        return
+    end
     if lastKill and GetTime() - lastKill.t < 300 then
         lastKill.rec.coin = (lastKill.rec.coin or 0) + n
+        Log("주화 +%d → 처치 %d초 뒤 · 이 보스 누계 %d", n, math.floor(GetTime() - lastKill.t), lastKill.rec.coin)
     elseif Here() then
         Kill(nil, "(보스 이름 모름)")
         lastKill.rec.coin = (lastKill.rec.coin or 0) + n
+        Log("주화 +%d → 최근 처치 없음(5분 넘음) · 「보스 이름 모름」에 붙임", n)
+    else
+        Log("주화 +%d → 던전 밖(기록 줄에 안 붙임)", n)
     end
     Paint()
 end
@@ -233,6 +314,9 @@ local function Recount()
     local cur, item = CurCount(), ItemCount()
     if haveCur and GetTime() > quietUntil then
         local d = (cur - haveCur) + (item - haveItem)
+        if d ~= 0 then
+            Log("개수 바뀜 · 화폐 %d→%d · 가방 %d→%d (%+d)", haveCur, cur, haveItem, item, d)
+        end
         if d > 0 then Gain(d) end
     end
     haveCur, haveItem = cur, item
@@ -621,6 +705,13 @@ SlashCmdList.SOULEDGECOIN = function(msg)
         Say("보스 처치 뒤 주화 줍기 알림 = " .. (db.alert and "켜짐" or "꺼짐"))
         return
     end
+    if db and (msg or ""):match("기록") then
+        if (msg or ""):match("비우") then db.log = {}; Say("기록을 비웠습니다"); return end
+        local L = db.log or {}
+        Say(("기록 %d줄 (최근 15줄 · 전체는 /reload·접속 종료 뒤 파일에)"):format(#L))
+        for i = math.max(1, #L - 14), #L do print("  " .. L[i]) end
+        return
+    end
     if db and (msg or ""):match("시험") then Shout("주화 줍기! 「시험 보스」 시체 — 빛바랜 언더마인화 3개"); return end
     M.Toggle()
 end
@@ -641,6 +732,7 @@ ST.OnReady("언더마인 주화", function()
     f:RegisterEvent("BAG_UPDATE_DELAYED")
     f:RegisterEvent("QUEST_LOG_UPDATE")
     f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    f:RegisterEvent("LOOT_OPENED")
     local pending
     local function PaintSoon()
         if pending then return end
@@ -660,7 +752,12 @@ ST.OnReady("언더마인 주화", function()
             return
         end
         if not me then return end
+        if ev == "LOOT_OPENED" then
+            pcall(OnLootOpened)
+            return
+        end
         if ev == "ENCOUNTER_END" then
+            pcall(Log, "전투 끝 · %s(번호 %s) · 난이도 %s · %d명 · %s", tostring(Plain(b)), tostring(Plain(a)), tostring(Plain(c)), tonumber(Plain(d)) or 0, Plain(e) == 1 and "성공" or "실패")
             if e == 1 then pcall(Kill, Plain(a), Plain(b)) end
         elseif ev == "CURRENCY_DISPLAY_UPDATE" then
             pcall(Recount)
@@ -669,6 +766,7 @@ ST.OnReady("언더마인 주화", function()
         elseif ev == "PLAYER_ENTERING_WORLD" then
             haveCur, haveItem = CurCount(), ItemCount()
             quietUntil = GetTime() + 8
+            pcall(Log, "화면 전환 · 화폐 %d · 가방 %d", haveCur, haveItem)
             C_Timer.After(3, PaintSoon) -- FDR 이 구역을 찾은 뒤
         else
             PaintSoon()

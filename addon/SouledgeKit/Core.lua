@@ -62,6 +62,67 @@ boot:SetScript("OnEvent", function(self, _, name)
 end)
 
 -------------------------------------------------------------------------------
+-- 오류 모으기(12-11 「애드온끼리 충돌난 것 같은데」 · 「애드온 자체에 로그를 수집하도록」)
+--   모든 애드온의 Lua 오류 + 「애드온 동작 막힘」(ADDON_ACTION_BLOCKED/FORBIDDEN)을 SouledgeLogDB 에 모은다
+--   같은 오류는 한 줄 + 횟수 · 최근 150가지 · 화면에는 아무것도 안 띄움(원래 오류 처리는 그대로 이어 받음)
+--   파일 = WTF\Account\<계정>\SavedVariables\SouledgeTools.lua (/reload · 접속 종료 때) → 분석은 Claude 가 읽는다
+-------------------------------------------------------------------------------
+local ERR_MAX = 150
+local early = {} -- 저장값이 아직 없을 때(로딩 중) 난 오류
+local function Str(v)
+    if issecretvalue and issecretvalue(v) then return "<가려짐>" end
+    local ok, s = pcall(tostring, v)
+    return ok and s or "?"
+end
+local function Record(kind, msg, stack)
+    local now = date("%m-%d %H:%M:%S")
+    local inInst, iType = IsInInstance()
+    local where = (inInst and iType or "밖") .. (InCombatLockdown() and "·전투" or "")
+    local db = SouledgeLogDB
+    if not db then early[#early + 1] = { kind, msg, stack, now, where }; return end
+    db.errors = db.errors or {}
+    db.order = db.order or {}
+    local key = kind .. ":" .. msg:sub(1, 240)
+    local e = db.errors[key]
+    if e then
+        e.count = e.count + 1; e.last = now; e.lastWhere = where
+    else
+        db.errors[key] = { kind = kind, msg = msg:sub(1, 600), stack = stack and stack:sub(1, 900) or nil, count = 1, first = now, last = now, lastWhere = where }
+        db.order[#db.order + 1] = key
+        while #db.order > ERR_MAX do db.errors[table.remove(db.order, 1)] = nil end
+    end
+end
+ST.RecordError = Record
+
+if geterrorhandler and seterrorhandler then
+    local orig = geterrorhandler()
+    seterrorhandler(function(msg, ...)
+        pcall(function()
+            local stack = debugstack and debugstack(3, 12, 0) or nil
+            Record("Lua", Str(msg), stack)
+        end)
+        if orig then return orig(msg, ...) end
+    end)
+end
+
+local errEv = CreateFrame("Frame")
+errEv:RegisterEvent("ADDON_ACTION_BLOCKED")
+errEv:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+errEv:RegisterEvent("ADDON_LOADED")
+errEv:SetScript("OnEvent", function(self, ev, a1, a2)
+    if ev == "ADDON_LOADED" then
+        if a1 ~= ADDON then return end
+        SouledgeLogDB = SouledgeLogDB or {}
+        for _, e in ipairs(early) do
+            pcall(Record, e[1], e[2] .. " (로딩 중 " .. e[4] .. ")", e[3])
+        end
+        early = {}
+        return
+    end
+    pcall(Record, ev == "ADDON_ACTION_BLOCKED" and "막힘" or "금지", Str(a1) .. " → " .. Str(a2))
+end)
+
+-------------------------------------------------------------------------------
 -- 짧은 공용 도구
 -------------------------------------------------------------------------------
 function ST.Trim(s) return ((s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end

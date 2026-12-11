@@ -308,7 +308,11 @@ local function SetBind(state)
     ClearOverrideBindings(okOwner)
     local key = OneKey()
     if not key or not state then return end
-    if state == "cast" then SetOverrideBindingClick(okOwner, true, key, "SouledgeFishCast", "LeftButton")
+    if state == "cast" then
+        -- 휠은 「뗄 때」가 없다 → 휠 키면 누를 때 던지기(12-12)
+        castBtn:SetAttribute("useOnKeyDown", key:find("MOUSEWHEEL", 1, true) and true
+            or (GetCVarBool and GetCVarBool("ActionButtonUseKeyDown") or false))
+        SetOverrideBindingClick(okOwner, true, key, "SouledgeFishCast", "LeftButton")
     else SetOverrideBinding(okOwner, true, key, "INTERACTTARGET") end
 end
 
@@ -370,6 +374,8 @@ function M.KeyCaptureButton(parent, w)
         listening = false
         b:SetScript("OnKeyDown", nil)
         b:EnableKeyboard(false)
+        b:SetScript("OnMouseWheel", nil)
+        b:EnableMouseWheel(false)
         Show()
     end
     local function Take(key)
@@ -393,6 +399,11 @@ function M.KeyCaptureButton(parent, w)
             if key == "ESCAPE" then Stop() return end
             if MOD_KEYS[key] then return end -- Ctrl·Alt·Shift 만 누른 때 = 다음 키를 기다림
             Take(Mods() .. key)
+        end)
+        -- 휠 위·아래(12-12) = 단추 위에서 굴리면 잡힘
+        self:EnableMouseWheel(true)
+        self:SetScript("OnMouseWheel", function(_, delta)
+            Take(Mods() .. (delta < 0 and "MOUSEWHEELDOWN" or "MOUSEWHEELUP"))
         end)
         Show()
     end)
