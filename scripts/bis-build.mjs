@@ -416,10 +416,12 @@ const RAID_ZONE = new Set([2159, 2717, 2677, 1977, 3429, 3428, 3456, 19]);
 const isRaidZone = (z) => RAID_ZONE.has(+z) || names[`zone:${z}`]?.kind === 'raid';
 const stem = (id) => (names[`item:${id}`]?.en || '').split(/\s+/)[0];
 const raidRow = (r) => r.src.some((x) => x.zone && isRaidZone(x.zone));
+// 얻는 곳 「미상」 + 한글 이름 없는 새 템 = 새 공격대(티어 1) 템으로 본다(12-11 「미상 템도 빼줘 티어 1이야」 · 와우헤드가 출처를 아직 못 채움) · 한글 이름 있는 옛 템(역병사냥개 다리보호구 등)은 남긴다
+const unknownNew = (r) => r.src.length && r.src.every((x) => /^(미상|Unknown)$/i.test(x.html.trim())) && r.items.every((it) => { const v = names[`item:${it.id}`]; return !v || !v.ko || v.ko === v.en; });
 const raidStems = new Set();
 for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) && r.items.length > 1) { const st = stem(r.items[0].id); if (st) raidStems.add(st); }
 const raidIds = new Set();
-for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) || raidStems.has(stem(r.items[0].id))) for (const it of r.items) raidIds.add(it.id);
+for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) || unknownNew(r) || raidStems.has(stem(r.items[0].id))) for (const it of r.items) raidIds.add(it.id);
 const LABEL = ['BiS', 'Great', 'Good', 'Optional'];
 let raidDropped = 0;
 for (const g of guides) for (const b of g.builds) {
