@@ -408,6 +408,44 @@ const guides = raw.guides.map((g) => {
   };
 });
 
+// ---------- 레이드템 빼기(12-11 「레이드템은 빼줘 안갈거임」) ----------
+// 레이드 = 와우헤드 지역 툴팁 「유형: 공격대」 + 한국어 툴팁에 유형이 안 붙는 옛 공격대(RAID_ZONE)
+//   세트 짝 줄(「Grovekeeper Cover + 타락한 감시관의 투구」 = 레이드 세트)과 이름 첫 낱말이 같은 줄(얻는 곳 「미상」인 같은 세트 조각)도 뺀다
+//   뺀 부위는 남은 줄 중 가장 좋은 등급을 BiS 로 올린다(레이드 빼고 본 순위) · 요약 장비칸도 다시 고른다
+const RAID_ZONE = new Set([2159, 2717, 2677, 1977, 3429, 3428, 3456, 19]);
+const isRaidZone = (z) => RAID_ZONE.has(+z) || names[`zone:${z}`]?.kind === 'raid';
+const stem = (id) => (names[`item:${id}`]?.en || '').split(/\s+/)[0];
+const raidRow = (r) => r.src.some((x) => x.zone && isRaidZone(x.zone));
+const raidStems = new Set();
+for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) && r.items.length > 1) { const st = stem(r.items[0].id); if (st) raidStems.add(st); }
+const raidIds = new Set();
+for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) || raidStems.has(stem(r.items[0].id))) for (const it of r.items) raidIds.add(it.id);
+const LABEL = ['BiS', 'Great', 'Good', 'Optional'];
+let raidDropped = 0;
+for (const g of guides) for (const b of g.builds) {
+  for (const [k, cats] of Object.entries(b.slots)) {
+    let cut = 0;
+    for (const c of cats) { const n = c.rows.length; c.rows = c.rows.filter((r) => !r.items.some((it) => raidIds.has(it.id))); cut += n - c.rows.length; }
+    b.slots[k] = cats.filter((c) => c.rows.length);
+    if (!b.slots[k].length) { delete b.slots[k]; delete b.doll[k]; raidDropped += cut; continue; }
+    raidDropped += cut;
+    if (!cut) continue;
+    const all = b.slots[k].flatMap((c) => c.rows);
+    const shift = Math.min(...all.map((r) => r.tier)) - 1;
+    if (shift > 0) for (const r of all) if (r.tier < 4) { r.tier -= shift; r.label = r.label.replace(/^(BiS|Great|Good|Optional|Option|Decent|Okay)\b/i, LABEL[r.tier - 1]); }
+    // 요약 장비칸 = 남은 줄에서 다시(반지·장신구 = 둘 · 주무기 = 첫 갈래 맨 위)
+    const need = k === 'RING' || k === 'TRINKET' ? 2 : 1;
+    const keep = (b.doll[k] || []).filter((id) => !raidIds.has(id));
+    if (keep.length < need) {
+      if (k === 'MAIN') { const rows0 = b.slots[k][0].rows; keep.splice(0, keep.length, rows0.find((r) => r.tier === Math.min(...rows0.map((x) => x.tier))).items[0].id); }
+      else for (const tier of [1, 2, 3, 4]) for (const r of all) if (r.tier === tier) for (const it of r.items) if (!it.alt && keep.length < need && !keep.includes(it.id)) keep.push(it.id);
+    }
+    b.doll[k] = keep;
+  }
+  for (const [k, v] of Object.entries(b.doll)) if (Array.isArray(v)) { const f = v.filter((id) => !raidIds.has(id)); if (f.length !== v.length) b.doll[k] = f.length ? f : (b.doll[k] = v.filter((id) => !raidIds.has(id))); }
+}
+console.log(`raid: 뺀 줄 ${raidDropped} · 레이드 아이템 ${raidIds.size} · 세트 첫 낱말 ${[...raidStems].join(',') || '-'}`);
+
 // 이번에 못 읽은 가이드 = 지난 판 그대로 둔다(통째로 사라지지 않게)
 const outFile = path.join(dataDir, 'bis.json');
 const prev = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : null;
