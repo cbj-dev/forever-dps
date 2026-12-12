@@ -26,6 +26,17 @@ local NO_COIN = { [2800] = true, [473] = true, [2796] = true, [2795] = true, [36
 -- 그 밖 = 스스로 배운다(db.enc[보스 번호] = { c = 주화 받은 횟수, n = 2분 안에 안 늘어난 횟수})
 --   한 번이라도 받았으면 늘 울림 · 받은 적 없이 두 번 안 늘었으면 안 울림(한 번은 줍기를 잊었을 수 있다)
 local LEARN_SEC = 120
+-- 보스마다 주화 몇 개(12-13) — 던전 도감(ForeverDungeonJournal)의 「언더마인화 추적」 목록을 먼저 읽는다(그 애드온 파일은 손대지 않음)
+--   도감이 없으면 아래 사본(같은 목록 · 12-13 옮김) · 마지막 보스라고 3개가 아니다(간들링 · 발나자르 · 알진 = 1 · 기록 실측도 같음)
+local WORTH_EN = { ["Overlord Wyrmthalak"] = 3, ["Emperor Dagran Thaurissan"] = 2, ["Baron Rivendare"] = 2, ["General Drakkisath"] = 3 }
+local NONE_EN = {}
+for _, n in ipairs({ "Quartermaster Zigris", "Solakar Flamewreath", "Goraluk Anvilcrack", "Gyth",
+    "Guard Mol'dar", "Stomper Kreeg", "Guard Fengus", "Guard Slip'kik", "Captain Kromcrush", "Cho'Rush the Observer",
+    "Cinder", "Bolt", "Snowtalon", "Vitrix", "Black Guard Swordsmith", "Crimson Hammersmith",
+    "Gasher", "Hukku", "Loro", "Mijan", "Zolo", "Zul'Lor",
+    "High Interrogator Gerstahn", "Lord Roccor", "Houndmaster Grebmar", "Gorosh the Dervish", "Grizzle", "Eviscerator",
+    "Ok'thor the Breaker", "Anub'shiah", "Hedrum the Creeper", "Pyromancer Loregrain", "Warder Stilgiss",
+    "Ribbly Screwspigot", "Plugger Spazzring", "Princess Moira Bronzebeard" }) do NONE_EN[n] = true end
 
 local db, me, frame, rows = nil, nil, nil, {}
 local ROWS, BY_KEY = {}, {} -- 줄 = { key, label, inst, fdr, bosses = { { name, ids } } }
@@ -126,8 +137,8 @@ local function RowOfKill(inst, id, name)
     for _, r in ipairs(ROWS) do
         if r.inst == inst then
             for _, b in ipairs(r.bosses) do
-                for _, e in ipairs(b.ids) do if e == id then return r, b.name end end
-                if name and (b.name == name or b.en == name) then return r, b.name end
+                for _, e in ipairs(b.ids) do if e == id then return r, b.name, b end end
+                if name and (b.name == name or b.en == name) then return r, b.name, b end
             end
         end
     end
@@ -280,6 +291,41 @@ local function NoCoin(id)
     if e and (e.c or 0) > 0 then return false end
     return NO_COIN[id] or (e and (e.n or 0) >= 2) or false
 end
+local function GotBefore(id) local e = db.enc and db.enc[id]; return e and (e.c or 0) > 0 end
+-- 도감 목록 → { w = { [영문 보스] = 개수 }, known = { [영문 보스] = true } } (도감이 아는 52레벨 이상 던전 보스 전부)
+local fdjWorth
+local function FDJWorth()
+    if fdjWorth ~= nil then return fdjWorth end
+    local F = _G.ForeverDungeonJournal_NS
+    if not (F and type(F.DB) == "table" and F.RealEntries and F.RealDungeon) then fdjWorth = false; return false end
+    local w, known = {}, {}
+    for name, d in pairs(F.DB) do
+        local ok, real = pcall(F.RealDungeon, name)
+        if ok and real and type(d) == "table" and type(d.bosses) == "table" then
+            for _, b in ipairs(d.bosses) do if type(b) == "table" and type(b.name) == "string" then known[b.name] = true end end
+            local ok2, list = pcall(F.RealEntries, name)
+            if ok2 and type(list) == "table" then
+                for _, e in ipairs(list) do for _, m in ipairs(e.members or {}) do w[m] = tonumber(e.worth) or 1 end end
+            end
+        end
+    end
+    fdjWorth = next(w) and { w = w, known = known } or false
+    return fdjWorth
+end
+-- 보스 하나가 주는 주화 — 배운 것(받은 적 있음) · 직접 본 「안 줌」 · 도감 · 사본 · 모르면 1
+local function BossCoin(b)
+    local ids = b and b.ids or {}
+    for _, id in ipairs(ids) do if NoCoin(id) then return 0 end end
+    local en = b and b.en
+    local n
+    if en then
+        local F = FDJWorth()
+        if F then n = F.w[en] or (F.known[en] and 0) or nil end
+        if n == nil then n = WORTH_EN[en] or (NONE_EN[en] and 0) or nil end
+    end
+    if n == 0 then for _, id in ipairs(ids) do if GotBefore(id) then return 1 end end end
+    return n or 1
+end
 -- 처치 2분 뒤 = 이 보스가 주화를 줬나 배운다(오늘 처음 잡은 보스만)
 local function Learn(encID, rec, boss)
     C_Timer.After(LEARN_SEC, function()
@@ -293,7 +339,7 @@ end
 local function Kill(encID, encName)
     local inst = Here()
     if not inst then return end
-    local r, boss = RowOfKill(inst, encID, encName)
+    local r, boss, bossRow = RowOfKill(inst, encID, encName)
     local key = r and r.key or ("i" .. inst)
     boss = boss or encName or "(보스 이름 모름)"
     local slot = Slot(key)
@@ -309,11 +355,12 @@ local function Kill(encID, encName)
     end
     -- 줍기 알림 = 목록에 있는 던전 보스 · 52레벨 이상 · 오늘 이 보스 주화를 아직 안 받음 · 마지막 보스 3개 · 다른 보스 1개
     if encID and not had and (UnitLevel("player") or 0) >= MIN_LEVEL then Learn(encID, slot.bosses[boss], boss) end
-    if encID and r and not had and NoCoin(encID) then
-        Log("줍기 알림 건너뜀 · %s · 주화 안 주는 보스", tostring(boss))
+    -- 알림 = 경로의 보스 목록에 있는 보스만(희귀몹 · 목록 밖 = 안 울림) · 주화 0 인 보스 안 울림
+    local expect = bossRow and BossCoin(bossRow) or 0
+    if encID and r and not had and expect == 0 then
+        Log("줍기 알림 건너뜀 · %s · %s", tostring(boss), bossRow and "주화 안 주는 보스" or "경로 보스 목록에 없음(희귀몹 등)")
     elseif encID and r and not had and db.alert ~= false and (UnitLevel("player") or 0) >= MIN_LEVEL then
-        local n
-        if #r.bosses > 0 then n = (r.bosses[#r.bosses].name == boss) and 3 or 1 end
+        local n = expect
         Log("줍기 알림 · %s · 예상 %s개", tostring(boss), tostring(n))
         PickAlert(lastKill.rec, boss, n)
     end
@@ -531,11 +578,6 @@ local function WeeklyLines(y, zr, zg, zb)
     return y + (Cfg("customQuestSpacing", 4))
 end
 
--- 보스 하나가 주는 주화(기대값) — 주화 안 주는 보스 0 · 마지막 보스 3 · 나머지 1
-local function BossCoin(r, i, b)
-    for _, id in ipairs(b.ids or {}) do if NoCoin(id) then return 0 end end
-    return i == #r.bosses and 3 or 1
-end
 -- 줄의 주화 = 받은 것 / 먹을 수 있는 것(12-13 「획득한 주화/먹을 수 있는 주화 n/n 만」)
 --   잡고 받은 보스 = 받은 개수 그대로 · 아직 안 잡았거나 잡고 못 주운 보스 = 기대값
 local function RowCoins(r, rec)
@@ -544,7 +586,7 @@ local function RowCoins(r, rec)
         listed[b.name] = true
         local k = rec and rec.bosses[b.name]
         if k and (k.coin or 0) > 0 then got = got + k.coin; can = can + k.coin
-        else can = can + BossCoin(r, i, b) end
+        else can = can + BossCoin(b) end
     end
     if rec then
         for n, k in pairs(rec.bosses) do
@@ -615,7 +657,7 @@ local function DungeonLines(y, zr, zg, zb, hereID, curKey)
             if s.here or (db.open and db.open[r.key]) then
                 for bi, b in ipairs(r.bosses) do
                     local k = s.rec and s.rec.bosses[b.name]
-                    local exp = BossCoin(r, bi, b)
+                    local exp = BossCoin(b)
                     if k and (k.coin or 0) > 0 then
                         y = Place(Line(), "obj", y, "- " .. b.name, k.coin .. "/" .. math.max(k.coin, exp), cr, cg, cb, 0.6)
                     elseif exp == 0 then
