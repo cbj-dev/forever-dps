@@ -89,7 +89,7 @@ for (const cls of CLASSES) {
       const gp = await ctx.newPage();
       try {
         await gp.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
-        await gp.waitForSelector('h3', { timeout: 30000 });
+        await gp.waitForSelector('h3, table', { timeout: 30000 }); // 12-13 야성(딜) 가이드 = 제목이 h2 뿐 → h3 만 기다리다 시간 초과
         await gp.waitForTimeout(1500);
         g = await gp.evaluate(readGuide);
         if (!g.tables.some((t) => t.kind === 'slot')) { err = 'no slot tables'; g = null; }
