@@ -99,7 +99,7 @@ local function Build()
 
     local title = Font(c, "GameFontHighlightHuge", "Souledge 길드 팩")
     title:SetPoint("TOPLEFT", 4, -2)
-    local sub = Font(c, "GameFontDisableSmall", "비스 트래커 · 미터기 초기화 · 언더마인 주화 · 낚시 도우미  —  /sk 로도 열립니다 · 기능마다 켜고 끌 수 있음")
+    local sub = Font(c, "GameFontDisableSmall", "비스 트래커 · 미터기 초기화 · 언더마인 주화 · 낚시 도우미 · 세트 색 점  —  /sk 로도 열립니다 · 기능마다 켜고 끌 수 있음")
     sub:SetPoint("TOPLEFT", 4, -28)
     local y = -60
 
@@ -156,10 +156,16 @@ local function Build()
     y = y - 30
     local keyNote = Font(c, "GameFontDisableSmall", "찌에 마우스를 올릴 필요 없음 · 찌 쪽을 보고 있으면 됨 · 한 키 낚시 = 낚싯대를 빼거나 전투가 시작되면 원래 키")
     keyNote:SetPoint("TOPLEFT", 4, y)
+    y = y - 40
+
+    -- 장비 세트 색 점(12-12)
+    y = Header(c, y, "장비 세트 색 점", "장비 관리자 세트에 든 아이템 = 가방·캐릭터 창 아이콘 오른쪽 위에 세트마다 색 점 · 툴팁 끝에 「장비 세트: …」 · 세트 이름 조드 보라 · 회드 녹색 · 야드 앰버 · 그 밖 = 하늘·분홍·흰색 차례")
+    Check(c, 4, y, "켜기", function() return EquipIconDB.dots ~= false end,
+        function(v) EquipIconDB.dots = v; if ST.EquipIcons and ST.EquipIcons.DotsApply then ST.EquipIcons.DotsApply() end end)
 end
 
 panel:SetScript("OnShow", function()
-    if not (MeterResetDB and CoinTrackerDB and FishingHelperDB and BisTrackerDB) then return end
+    if not (MeterResetDB and CoinTrackerDB and FishingHelperDB and BisTrackerDB and EquipIconDB) then return end
     Build()
     for _, fn in ipairs(refreshers) do pcall(fn) end
 end)

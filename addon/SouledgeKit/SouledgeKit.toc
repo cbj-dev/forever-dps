@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: Souledge 길드 팩
-## Notes: 비스 트래커(/비스 · 전 직업 · 툴팁 · 드랍 알림) · 던전 들어가면 미터기 초기화 · 언더마인 주화·주간 퀘스트(/주화 · 보스 잡으면 주화 줍기 알림) · 낚시 도우미(/낚시 = 낚싯대·미끼 창 · 한 키 낚시) — 설정 = /sk 또는 ESC > 설정 > 애드온
+## Notes: 비스 트래커(/비스 · 전 직업 · 툴팁 · 드랍 알림) · 던전 들어가면 미터기 초기화 · 언더마인 주화·주간 퀘스트(/주화 · 보스 잡으면 주화 줍기 알림) · 낚시 도우미(/낚시 = 낚싯대·미끼 창 · 한 키 낚시) · 장비 세트 색 점(가방·캐릭터 창) — 설정 = /sk 또는 ESC > 설정 > 애드온
 ## Author: Souledge
-## Version: 1.0.2
+## Version: 1.0.3
 ## OptionalDeps: EllesmereUI, ForeverDungeonRoutes
-## SavedVariables: FishingHelperDB, MeterResetDB, CoinTrackerDB, BisTrackerDB, SouledgeLogDB
+## SavedVariables: FishingHelperDB, MeterResetDB, CoinTrackerDB, BisTrackerDB, SouledgeLogDB, EquipIconDB
 
 Core.lua
 MeterReset.lua
@@ -13,4 +13,5 @@ FishingPanel.lua
 CoinTracker.lua
 BisData.lua
 BisTracker.lua
+EquipIcons.lua
 KitOptions.lua
