@@ -19,6 +19,14 @@ local PART_NAME = { ["default:living"] = "정문", ["default:undead"] = "후문"
 -- FDR 이 없을 때만 쓰는 줄(구역 구분 없음)
 local FALLBACK = { { 230, "검은바위 나락" }, { 229, "검은바위 첨탑" }, { 429, "혈투의 전장" }, { 289, "스칼로맨스" }, { 329, "스트라솔름" } }
 
+-- 주화 안 주는 보스(12-13 「주화를 안주는 보스에게도 울려서」) = 줍기 알림 안 울림
+--   기록 실측(12-11~12) = 잡고 주화가 한 번도 안 늘어난 희귀·중간 보스
+--   뾰족바위 · 하스싱어 포레스턴 · 진홍십자군 대장장이 · 검은호위대 검제작자(스트랏) · 경비병 몰다르 · 천둥발 크리그 · 경비병 펜구스(혈장 북) · 법의 심판장(나락)
+local NO_COIN = { [2800] = true, [473] = true, [2796] = true, [2795] = true, [362] = true, [363] = true, [364] = true, [230] = true }
+-- 그 밖 = 스스로 배운다(db.enc[보스 번호] = { c = 주화 받은 횟수, n = 2분 안에 안 늘어난 횟수})
+--   한 번이라도 받았으면 늘 울림 · 받은 적 없이 두 번 안 늘었으면 안 울림(한 번은 줍기를 잊었을 수 있다)
+local LEARN_SEC = 120
+
 local db, me, frame, rows = nil, nil, nil, {}
 local ROWS, BY_KEY = {}, {} -- 줄 = { key, label, inst, fdr, bosses = { { name, ids } } }
 local lastKill -- { rec, t } — 주화가 늘면 이 보스 기록에
@@ -262,6 +270,26 @@ local function OnLootOpened()
     end
 end
 
+local function EncRec(id)
+    db.enc = db.enc or {}
+    db.enc[id] = db.enc[id] or {}
+    return db.enc[id]
+end
+local function NoCoin(id)
+    local e = db.enc and db.enc[id]
+    if e and (e.c or 0) > 0 then return false end
+    return NO_COIN[id] or (e and (e.n or 0) >= 2) or false
+end
+-- 처치 2분 뒤 = 이 보스가 주화를 줬나 배운다(오늘 처음 잡은 보스만)
+local function Learn(encID, rec, boss)
+    C_Timer.After(LEARN_SEC, function()
+        if (rec.coin or 0) > 0 then return end -- 받은 쪽은 Gain 이 센다
+        local e = EncRec(encID)
+        e.n = (e.n or 0) + 1
+        Log("배움 · %s(번호 %s) · %d초 안에 주화 없음 → 없음 %d번 · 받음 %d번", tostring(boss), tostring(encID), LEARN_SEC, e.n, e.c or 0)
+    end)
+end
+
 local function Kill(encID, encName)
     local inst = Here()
     if not inst then return end
@@ -272,6 +300,7 @@ local function Kill(encID, encName)
     local had = slot.bosses[boss] and (slot.bosses[boss].coin or 0) > 0
     Log("보스 처치 · %s(번호 %s) → 줄 %s%s · 오늘 이미 받음 = %s", tostring(boss), tostring(encID), tostring(key), r and "" or "(목록에 없음)", had and "예" or "아니오")
     slot.bosses[boss] = slot.bosses[boss] or { t = time() }
+    if encID then slot.bosses[boss].enc = encID end
     lastKill = { rec = slot.bosses[boss], t = GetTime() }
     if encID or encName then
         local g = DeadGUID({ boss, encName })
@@ -279,7 +308,10 @@ local function Kill(encID, encName)
         while #kills > 15 do table.remove(kills, 1) end
     end
     -- 줍기 알림 = 목록에 있는 던전 보스 · 52레벨 이상 · 오늘 이 보스 주화를 아직 안 받음 · 마지막 보스 3개 · 다른 보스 1개
-    if encID and r and not had and db.alert ~= false and (UnitLevel("player") or 0) >= MIN_LEVEL then
+    if encID and not had and (UnitLevel("player") or 0) >= MIN_LEVEL then Learn(encID, slot.bosses[boss], boss) end
+    if encID and r and not had and NoCoin(encID) then
+        Log("줍기 알림 건너뜀 · %s · 주화 안 주는 보스", tostring(boss))
+    elseif encID and r and not had and db.alert ~= false and (UnitLevel("player") or 0) >= MIN_LEVEL then
         local n
         if #r.bosses > 0 then n = (r.bosses[#r.bosses].name == boss) and 3 or 1 end
         Log("줍기 알림 · %s · 예상 %s개", tostring(boss), tostring(n))
@@ -292,6 +324,7 @@ local function Gain(n)
     if n <= 0 then return end
     if lootPick and GetTime() - lootPick.t < 10 then
         lootPick.rec.coin = (lootPick.rec.coin or 0) + n
+        if lootPick.rec.enc then local e = EncRec(lootPick.rec.enc); e.c = (e.c or 0) + 1 end
         Log("주화 +%d → 시체로 찾음 「%s」 · 이 보스 누계 %d", n, tostring(lootPick.boss), lootPick.rec.coin)
         lootPick = nil
         Paint()
@@ -299,6 +332,7 @@ local function Gain(n)
     end
     if lastKill and GetTime() - lastKill.t < 300 then
         lastKill.rec.coin = (lastKill.rec.coin or 0) + n
+        if lastKill.rec.enc then local e = EncRec(lastKill.rec.enc); e.c = (e.c or 0) + 1 end
         Log("주화 +%d → 처치 %d초 뒤 · 이 보스 누계 %d", n, math.floor(GetTime() - lastKill.t), lastKill.rec.coin)
     elseif Here() then
         Kill(nil, "(보스 이름 모름)")
@@ -497,6 +531,29 @@ local function WeeklyLines(y, zr, zg, zb)
     return y + (Cfg("customQuestSpacing", 4))
 end
 
+-- 보스 하나가 주는 주화(기대값) — 주화 안 주는 보스 0 · 마지막 보스 3 · 나머지 1
+local function BossCoin(r, i, b)
+    for _, id in ipairs(b.ids or {}) do if NoCoin(id) then return 0 end end
+    return i == #r.bosses and 3 or 1
+end
+-- 줄의 주화 = 받은 것 / 먹을 수 있는 것(12-13 「획득한 주화/먹을 수 있는 주화 n/n 만」)
+--   잡고 받은 보스 = 받은 개수 그대로 · 아직 안 잡았거나 잡고 못 주운 보스 = 기대값
+local function RowCoins(r, rec)
+    local got, can, listed = 0, 0, {}
+    for i, b in ipairs(r.bosses) do
+        listed[b.name] = true
+        local k = rec and rec.bosses[b.name]
+        if k and (k.coin or 0) > 0 then got = got + k.coin; can = can + k.coin
+        else can = can + BossCoin(r, i, b) end
+    end
+    if rec then
+        for n, k in pairs(rec.bosses) do
+            if not listed[n] and (k.coin or 0) > 0 then got = got + k.coin; can = can + k.coin end
+        end
+    end
+    return got, can
+end
+
 local function DungeonLines(y, zr, zg, zb, hereID, curKey)
     local DR = FDR()
     local tr, tg, tb = RGB("GetTitleRGB", 1, 0.82, 0)
@@ -516,7 +573,9 @@ local function DungeonLines(y, zr, zg, zb, hereID, curKey)
             local ok, active = pcall(DR.GetActiveRoute, DR, r.fdr)
             here = not (ok and active and active.id) or active.id == r.routeId
         end
-        info[i] = { rec = rec, kills = kills, coin = coin, done = done, here = here }
+        local got, can = RowCoins(r, rec)
+        info[i] = { rec = rec, kills = kills, coin = coin, done = done, here = here, got = got, can = can,
+            full = (rec and rec.done) or (can > 0 and got >= can) }
     end
     local l = Line()
     local shut = Fold("today")
@@ -529,13 +588,13 @@ local function DungeonLines(y, zr, zg, zb, hereID, curKey)
             local wk = WeeklyFor(r)
             local name = r.label .. (wk and (wk.got and " |cff73e673주간|r" or " |cff66ccff주간|r") or "")
             local right
-            if s.kills > 0 then right = ("%d%s · 주화 %d"):format(s.kills, #r.bosses > 0 and ("/" .. #r.bosses) or "", s.coin)
-            elseif s.rec and s.rec.done then right = "직접 체크"
-            else right = #r.bosses > 0 and ("보스 " .. #r.bosses) or "" end
+            if s.rec and s.rec.done and s.kills == 0 then right = "직접 체크"
+            elseif s.can > 0 then right = s.got .. "/" .. s.can
+            else right = "" end
             local row = Line()
             if s.here then
                 y = Place(row, "title", y, "> " .. name, right, Accent())
-            elseif s.done then
+            elseif s.full then
                 y = Place(row, "title", y, name, right, cr, cg, cb, 0.6)
             else
                 y = Place(row, "title", y, name, right, tr, tg, tb)
@@ -554,12 +613,17 @@ local function DungeonLines(y, zr, zg, zb, hereID, curKey)
             end
             -- 보스 줄 = 지금 있는 던전 · 펼친 던전
             if s.here or (db.open and db.open[r.key]) then
-                for _, b in ipairs(r.bosses) do
+                for bi, b in ipairs(r.bosses) do
                     local k = s.rec and s.rec.bosses[b.name]
-                    if k then
-                        y = Place(Line(), "obj", y, "- " .. b.name, k.coin and ("주화 " .. k.coin) or "잡음", cr, cg, cb, 0.6)
+                    local exp = BossCoin(r, bi, b)
+                    if k and (k.coin or 0) > 0 then
+                        y = Place(Line(), "obj", y, "- " .. b.name, k.coin .. "/" .. math.max(k.coin, exp), cr, cg, cb, 0.6)
+                    elseif exp == 0 then
+                        y = Place(Line(), "obj", y, "- " .. b.name, "주화 없음", OBJ.r, OBJ.g, OBJ.b, 0.45)
+                    elseif k then
+                        y = Place(Line(), "obj", y, "- " .. b.name, "0/" .. exp .. " 안 주움", 1, 0.55, 0.25)
                     else
-                        y = Place(Line(), "obj", y, "- " .. b.name, nil, OBJ.r, OBJ.g, OBJ.b)
+                        y = Place(Line(), "obj", y, "- " .. b.name, "0/" .. exp, OBJ.r, OBJ.g, OBJ.b)
                     end
                 end
             end
