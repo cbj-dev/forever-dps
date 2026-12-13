@@ -1,7 +1,7 @@
 {
- "changedAt": "2026-12-12T19:38:38.284Z",
- "prevChangedAt": "2026-12-12T11:25:54.649Z",
- "cliVersion": "v1.0.44",
+ "changedAt": "2026-12-13T09:23:20.885Z",
+ "prevChangedAt": "2026-12-12T19:38:38.284Z",
+ "cliVersion": "v1.0.46",
  "iterations": 20000,
  "iterationsAoe": 10000,
  "targetSets": [
@@ -12,6 +12,7 @@
  ],
  "failed": [],
  "history": [
+  "2026-12-12T193838.json",
   "2026-12-12T112554.json",
   "2026-12-11T111736.json",
   "2026-12-10T095646.json",
