@@ -1,7 +1,7 @@
 {
- "changedAt": "2026-12-16T09:48:43.060Z",
- "prevChangedAt": "2026-12-15T15:45:48.291Z",
- "cliVersion": "v1.0.72",
+ "changedAt": "2026-12-17T02:05:20.114Z",
+ "prevChangedAt": "2026-12-16T09:48:43.060Z",
+ "cliVersion": "v1.0.80",
  "iterations": 20000,
  "iterationsAoe": 10000,
  "targetSets": [
@@ -12,6 +12,7 @@
  ],
  "failed": [],
  "history": [
+  "2026-12-16T094843.json",
   "2026-12-15T154548.json",
   "2026-12-14T094729.json",
   "2026-12-13T092320.json",
@@ -45,7 +46,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 3.44,
-   "prevDps": 3336.3
+   "prevDps": 3364.1
   },
   {
    "id": "mage/dps::Frost::Frost Incin::10",
@@ -67,7 +68,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 3.47,
-   "prevDps": 3286.3
+   "prevDps": 3301.6
   },
   {
    "id": "shaman/enhancement::::Default::10",
@@ -177,7 +178,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 2.55,
-   "prevDps": 2522.3
+   "prevDps": 2545.6
   },
   {
    "id": "warlock/dps::::Demo (Shadow Brand)::10",
@@ -224,6 +225,27 @@
    "prevDps": 2334.9
   },
   {
+   "id": "warrior/dps::Fury::BiS::10",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "BiS",
+   "presetLabel": "Fury · BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1911.8,
+   "sd": 80.8,
+   "err": 1.6,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.62
+  },
+  {
    "id": "shaman/elemental::::Default::5",
    "page": "shaman/elemental",
    "cls": "Shaman",
@@ -243,7 +265,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.9,
-   "prevDps": 1883
+   "prevDps": 1898
   },
   {
    "id": "hunter/dps::::SV Melee::10",
@@ -268,6 +290,27 @@
    "prevDps": 1860.2
   },
   {
+   "id": "warrior/dps::Fury::BiS::5",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "BiS",
+   "presetLabel": "Fury · BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1853.7,
+   "sd": 80.3,
+   "err": 1.6,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 1.57
+  },
+  {
    "id": "shaman/enhancement::::Default::5",
    "page": "shaman/enhancement",
    "cls": "Shaman",
@@ -290,6 +333,69 @@
    "prevDps": 1831.7
   },
   {
+   "id": "warrior/dps::Arms::BiS::10",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "BiS",
+   "presetLabel": "Arms · BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1824,
+   "sd": 96.4,
+   "err": 1.9,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.54
+  },
+  {
+   "id": "warrior/dps::Arms::BiS::5",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "BiS",
+   "presetLabel": "Arms · BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1771.1,
+   "sd": 96.8,
+   "err": 1.9,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 1.5
+  },
+  {
+   "id": "warrior/dps::Fury 2H::BiS::10",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "BiS",
+   "presetLabel": "Fury 2H · BiS",
+   "race": "Orc",
+   "talents": "30303213032-050500350122110231",
+   "dps": 1768.1,
+   "sd": 91.5,
+   "err": 1.8,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.57
+  },
+  {
    "id": "mage/dps::Frost::Frost Incin::5",
    "page": "mage/dps",
    "cls": "Mage",
@@ -309,7 +415,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.85,
-   "prevDps": 1755
+   "prevDps": 1761
   },
   {
    "id": "hunter/dps::::MM::10",
@@ -353,7 +459,28 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.79,
-   "prevDps": 1748.9
+   "prevDps": 1752.1
+  },
+  {
+   "id": "warrior/dps::Fury 2H::BiS::5",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "BiS",
+   "presetLabel": "Fury 2H · BiS",
+   "race": "Orc",
+   "talents": "30303213032-050500350122110231",
+   "dps": 1713.8,
+   "sd": 90.4,
+   "err": 1.8,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 1.53
   },
   {
    "id": "hunter/dps::::SV Weave::5",
@@ -376,6 +503,27 @@
    "targets": 5,
    "ratio": 1.61,
    "prevDps": 1701.8
+  },
+  {
+   "id": "warrior/dps::Fury::BiS::3",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "BiS",
+   "presetLabel": "Fury · BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1682.1,
+   "sd": 76.5,
+   "err": 1.5,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1.42
   },
   {
    "id": "paladin/retribution::::Holy Shock::10",
@@ -419,7 +567,72 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.64,
-   "prevDps": 1627.9
+   "prevDps": 1639
+  },
+  {
+   "id": "warrior/dps::Arms::BiS::3",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "BiS",
+   "presetLabel": "Arms · BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1633.7,
+   "sd": 93,
+   "err": 1.8,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1.38
+  },
+  {
+   "id": "warrior/dps::Fury::Pre-BiS::10",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "Pre-BiS",
+   "presetLabel": "Fury · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1632.1,
+   "sd": 71.2,
+   "err": 1.4,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.58,
+   "prevDps": 1594.8
+  },
+  {
+   "id": "warrior/dps::Arms::Pre-BiS::10",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "Pre-BiS",
+   "presetLabel": "Arms · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1628.2,
+   "sd": 92.6,
+   "err": 1.8,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.53,
+   "prevDps": 1598.9
   },
   {
    "id": "hunter/dps::::SV::10",
@@ -488,50 +701,6 @@
    "prevDps": 1600.3
   },
   {
-   "id": "warrior/dps::Arms::Pre-BiS::10",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "arms",
-   "treeKo": "무기",
-   "points": "32/18/1",
-   "group": "Arms",
-   "preset": "Pre-BiS",
-   "presetLabel": "Arms · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213132215201-05050005012-1",
-   "dps": 1598.9,
-   "sd": 89.6,
-   "err": 1.8,
-   "duration": 180,
-   "targets": 10,
-   "ratio": 1.54,
-   "prevDps": 1470.8
-  },
-  {
-   "id": "warrior/dps::Fury::Pre-BiS::10",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "18/33/0",
-   "group": "Fury",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213102-050530035122100231",
-   "dps": 1594.8,
-   "sd": 70.5,
-   "err": 1.4,
-   "duration": 180,
-   "targets": 10,
-   "ratio": 1.58,
-   "prevDps": 1570.5
-  },
-  {
    "id": "paladin/retribution::::Unsealed Wrath::10",
    "page": "paladin/retribution",
    "cls": "Paladin",
@@ -552,6 +721,50 @@
    "targets": 10,
    "ratio": 1.64,
    "prevDps": 1593
+  },
+  {
+   "id": "warrior/dps::Fury::Pre-BiS::5",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "Pre-BiS",
+   "presetLabel": "Fury · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1573.9,
+   "sd": 70.8,
+   "err": 1.4,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 1.52,
+   "prevDps": 1536.9
+  },
+  {
+   "id": "warrior/dps::Arms::Pre-BiS::5",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "Pre-BiS",
+   "presetLabel": "Arms · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1573.7,
+   "sd": 92.9,
+   "err": 1.8,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 1.48,
+   "prevDps": 1546.5
   },
   {
    "id": "warlock/dps::::Destro::5",
@@ -576,26 +789,47 @@
    "prevDps": 1571.9
   },
   {
-   "id": "warrior/dps::Arms::Pre-BiS::5",
+   "id": "warrior/dps::Fury 2H::BiS::3",
    "page": "warrior/dps",
    "cls": "Warrior",
    "clsKo": "전사",
    "pageNote": "",
-   "tree": "arms",
-   "treeKo": "무기",
-   "points": "32/18/1",
-   "group": "Arms",
-   "preset": "Pre-BiS",
-   "presetLabel": "Arms · Pre-BiS",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "BiS",
+   "presetLabel": "Fury 2H · BiS",
    "race": "Orc",
-   "talents": "30303213132215201-05050005012-1",
-   "dps": 1546.5,
-   "sd": 89.4,
-   "err": 1.8,
+   "talents": "30303213032-050500350122110231",
+   "dps": 1549.5,
+   "sd": 85.8,
+   "err": 1.7,
    "duration": 180,
-   "targets": 5,
-   "ratio": 1.49,
-   "prevDps": 1419.2
+   "targets": 3,
+   "ratio": 1.38
+  },
+  {
+   "id": "warrior/dps::Fury 2H::Pre-BiS::10",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "Pre-BiS",
+   "presetLabel": "Fury 2H · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213032-050500350122110231",
+   "dps": 1543.5,
+   "sd": 89.2,
+   "err": 1.7,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.54,
+   "prevDps": 1523
   },
   {
    "id": "hunter/dps::::SV Weave::3",
@@ -620,50 +854,6 @@
    "prevDps": 1540
   },
   {
-   "id": "warrior/dps::Fury::Pre-BiS::5",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "18/33/0",
-   "group": "Fury",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213102-050530035122100231",
-   "dps": 1536.9,
-   "sd": 69.8,
-   "err": 1.4,
-   "duration": 180,
-   "targets": 5,
-   "ratio": 1.52,
-   "prevDps": 1511.7
-  },
-  {
-   "id": "warrior/dps::Fury 2H::Pre-BiS::10",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "20/31/0",
-   "group": "Fury 2H",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury 2H · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213032-050500350122110231",
-   "dps": 1523,
-   "sd": 87.6,
-   "err": 1.7,
-   "duration": 180,
-   "targets": 10,
-   "ratio": 1.54,
-   "prevDps": 1523.5
-  },
-  {
    "id": "warrior/dps::Fury 2H::Pre-BiS::5",
    "page": "warrior/dps",
    "cls": "Warrior",
@@ -677,13 +867,13 @@
    "presetLabel": "Fury 2H · Pre-BiS",
    "race": "Orc",
    "talents": "30303213032-050500350122110231",
-   "dps": 1468.9,
-   "sd": 87.5,
+   "dps": 1490.2,
+   "sd": 88.8,
    "err": 1.7,
    "duration": 180,
    "targets": 5,
    "ratio": 1.49,
-   "prevDps": 1470.2
+   "prevDps": 1468.9
   },
   {
    "id": "shaman/enhancement::::Default::3",
@@ -743,13 +933,35 @@
    "presetLabel": "Arms · Pre-BiS",
    "race": "Orc",
    "talents": "30303213132215201-05050005012-1",
-   "dps": 1425.8,
-   "sd": 87.7,
-   "err": 1.7,
+   "dps": 1449.1,
+   "sd": 90.5,
+   "err": 1.8,
    "duration": 180,
    "targets": 3,
    "ratio": 1.37,
-   "prevDps": 1296.9
+   "prevDps": 1425.8
+  },
+  {
+   "id": "warrior/dps::Fury::Pre-BiS::3",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "Pre-BiS",
+   "presetLabel": "Fury · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1433.4,
+   "sd": 67.1,
+   "err": 1.3,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1.39,
+   "prevDps": 1398.9
   },
   {
    "id": "paladin/retribution::::Holy Shock::5",
@@ -772,28 +984,6 @@
    "targets": 5,
    "ratio": 1.47,
    "prevDps": 1401.7
-  },
-  {
-   "id": "warrior/dps::Fury::Pre-BiS::3",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "18/33/0",
-   "group": "Fury",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213102-050530035122100231",
-   "dps": 1398.9,
-   "sd": 66.3,
-   "err": 1.3,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1.39,
-   "prevDps": 1372.8
   },
   {
    "id": "warlock/dps::::Demo (Shadow Brand)::5",
@@ -884,6 +1074,28 @@
    "prevDps": 1351.1
   },
   {
+   "id": "warrior/dps::Fury 2H::Pre-BiS::3",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "Pre-BiS",
+   "presetLabel": "Fury 2H · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213032-050500350122110231",
+   "dps": 1344.8,
+   "sd": 83.3,
+   "err": 1.6,
+   "duration": 180,
+   "targets": 3,
+   "ratio": 1.35,
+   "prevDps": 1325.1
+  },
+  {
    "id": "druid/balance::::Default::5",
    "page": "druid/balance",
    "cls": "Druid",
@@ -904,28 +1116,6 @@
    "targets": 5,
    "ratio": 1.51,
    "prevDps": 1331.9
-  },
-  {
-   "id": "warrior/dps::Fury 2H::Pre-BiS::3",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "20/31/0",
-   "group": "Fury 2H",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury 2H · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213032-050500350122110231",
-   "dps": 1325.1,
-   "sd": 83.4,
-   "err": 1.6,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1.34,
-   "prevDps": 1326.2
   },
   {
    "id": "hunter/dps::::SV::5",
@@ -1170,6 +1360,48 @@
    "prevDps": 1187.4
   },
   {
+   "id": "warrior/dps::Arms::BiS::1",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "BiS",
+   "presetLabel": "Arms · BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1183.9,
+   "sd": 70.2,
+   "err": 1,
+   "duration": 180,
+   "targets": 1,
+   "ratio": null
+  },
+  {
+   "id": "warrior/dps::Fury::BiS::1",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
+   "preset": "BiS",
+   "presetLabel": "Fury · BiS",
+   "race": "Orc",
+   "talents": "30303213102-050530035122100231",
+   "dps": 1183.1,
+   "sd": 58.8,
+   "err": 0.8,
+   "duration": 180,
+   "targets": 1,
+   "ratio": null
+  },
+  {
    "id": "rogue/dps::::Combat SS::5",
    "page": "rogue/dps",
    "cls": "Rogue",
@@ -1299,7 +1531,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.18,
-   "prevDps": 1148.9
+   "prevDps": 1151.4
   },
   {
    "id": "mage/dps::Frost::Frost Incin::3",
@@ -1321,7 +1553,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.21,
-   "prevDps": 1143.7
+   "prevDps": 1148.4
   },
   {
    "id": "warlock/dps::::Demo (Fire Brand)::3",
@@ -1432,6 +1664,27 @@
    "targets": 3,
    "ratio": 1.28,
    "prevDps": 1128.1
+  },
+  {
+   "id": "warrior/dps::Fury 2H::BiS::1",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "BiS",
+   "presetLabel": "Fury 2H · BiS",
+   "race": "Orc",
+   "talents": "30303213032-050500350122110231",
+   "dps": 1123.8,
+   "sd": 67.8,
+   "err": 0.9,
+   "duration": 180,
+   "targets": 1,
+   "ratio": null
   },
   {
    "id": "warlock/dps::::Destro::3",
@@ -1698,6 +1951,28 @@
    "prevDps": 1061.3
   },
   {
+   "id": "warrior/dps::Arms::Pre-BiS::1",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "arms",
+   "treeKo": "무기",
+   "points": "32/18/1",
+   "group": "Arms",
+   "preset": "Pre-BiS",
+   "presetLabel": "Arms · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213132215201-05050005012-1",
+   "dps": 1061,
+   "sd": 65.9,
+   "err": 0.9,
+   "duration": 180,
+   "targets": 1,
+   "ratio": null,
+   "prevDps": 1041.1
+  },
+  {
    "id": "hunter/dps::::SV Weave::1",
    "page": "hunter/dps",
    "cls": "Hunter",
@@ -1786,26 +2061,26 @@
    "prevDps": 1043.5
   },
   {
-   "id": "warrior/dps::Arms::Pre-BiS::1",
+   "id": "warrior/dps::Fury::Pre-BiS::1",
    "page": "warrior/dps",
    "cls": "Warrior",
    "clsKo": "전사",
    "pageNote": "",
-   "tree": "arms",
-   "treeKo": "무기",
-   "points": "32/18/1",
-   "group": "Arms",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "18/33/0",
+   "group": "Fury",
    "preset": "Pre-BiS",
-   "presetLabel": "Arms · Pre-BiS",
+   "presetLabel": "Fury · Pre-BiS",
    "race": "Orc",
-   "talents": "30303213132215201-05050005012-1",
-   "dps": 1041.1,
-   "sd": 62.5,
-   "err": 0.9,
+   "talents": "30303213102-050530035122100231",
+   "dps": 1032.3,
+   "sd": 51.9,
+   "err": 0.7,
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 948.6
+   "prevDps": 1008.4
   },
   {
    "id": "warlock/dps::::SM/Ruin::10",
@@ -1893,7 +2168,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 982.5
+   "prevDps": 1017.6
   },
   {
    "id": "mage/dps::Arcane::Arcane Fire::10",
@@ -1915,7 +2190,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1,
-   "prevDps": 982.9
+   "prevDps": 1017.6
   },
   {
    "id": "mage/dps::Arcane::Arcane Fire::3",
@@ -1937,7 +2212,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1,
-   "prevDps": 981.9
+   "prevDps": 1017.4
   },
   {
    "id": "warlock/dps::::Aff (Wrack)::3",
@@ -1981,7 +2256,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1,
-   "prevDps": 981.9
+   "prevDps": 1017.2
   },
   {
    "id": "rogue/dps::::Combat SS::1",
@@ -2025,7 +2300,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1,
-   "prevDps": 1007.5
+   "prevDps": 1015.8
   },
   {
    "id": "mage/dps::Fire::Fire::5",
@@ -2047,7 +2322,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1,
-   "prevDps": 1007.1
+   "prevDps": 1015.2
   },
   {
    "id": "mage/dps::Fire::Fire::1",
@@ -2069,7 +2344,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1007.5
+   "prevDps": 1015.1
   },
   {
    "id": "mage/dps::Fire::Fire::3",
@@ -2091,29 +2366,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1,
-   "prevDps": 1006.4
-  },
-  {
-   "id": "warrior/dps::Fury::Pre-BiS::1",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "18/33/0",
-   "group": "Fury",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213102-050530035122100231",
-   "dps": 1008.4,
-   "sd": 51.9,
-   "err": 0.7,
-   "duration": 180,
-   "targets": 1,
-   "ratio": null,
-   "prevDps": 997.2
+   "prevDps": 1014.3
   },
   {
    "id": "shaman/elemental::::Default::1",
@@ -2135,7 +2388,29 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 999.3
+   "prevDps": 1000
+  },
+  {
+   "id": "warrior/dps::Fury 2H::Pre-BiS::1",
+   "page": "warrior/dps",
+   "cls": "Warrior",
+   "clsKo": "전사",
+   "pageNote": "",
+   "tree": "fury",
+   "treeKo": "분노",
+   "points": "20/31/0",
+   "group": "Fury 2H",
+   "preset": "Pre-BiS",
+   "presetLabel": "Fury 2H · Pre-BiS",
+   "race": "Orc",
+   "talents": "30303213032-050500350122110231",
+   "dps": 999.8,
+   "sd": 65,
+   "err": 0.9,
+   "duration": 180,
+   "targets": 1,
+   "ratio": null,
+   "prevDps": 985.8
   },
   {
    "id": "hunter/dps::::SV Melee::1",
@@ -2179,7 +2454,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1,
-   "prevDps": 992.2
+   "prevDps": 997.7
   },
   {
    "id": "mage/dps::FFB::FFB::1",
@@ -2201,7 +2476,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 991.8
+   "prevDps": 997.3
   },
   {
    "id": "mage/dps::FFB::FFB::10",
@@ -2223,7 +2498,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1,
-   "prevDps": 990.8
+   "prevDps": 996.9
   },
   {
    "id": "mage/dps::FFB::FFB::3",
@@ -2245,29 +2520,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1,
-   "prevDps": 991.4
-  },
-  {
-   "id": "warrior/dps::Fury 2H::Pre-BiS::1",
-   "page": "warrior/dps",
-   "cls": "Warrior",
-   "clsKo": "전사",
-   "pageNote": "",
-   "tree": "fury",
-   "treeKo": "분노",
-   "points": "20/31/0",
-   "group": "Fury 2H",
-   "preset": "Pre-BiS",
-   "presetLabel": "Fury 2H · Pre-BiS",
-   "race": "Orc",
-   "talents": "30303213032-050500350122110231",
-   "dps": 985.8,
-   "sd": 64.7,
-   "err": 0.9,
-   "duration": 180,
-   "targets": 1,
-   "ratio": null,
-   "prevDps": 986.4
+   "prevDps": 996.5
   },
   {
    "id": "mage/dps::Frost::Frost Med::1",
@@ -2289,7 +2542,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 976.5
+   "prevDps": 978.6
   },
   {
    "id": "hunter/dps::::MM::1",
@@ -2443,7 +2696,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 945.7
+   "prevDps": 952.1
   },
   {
    "id": "hunter/dps::::BM::1",
@@ -2641,7 +2894,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1,
-   "prevDps": 875.9
+   "prevDps": 902
   },
   {
    "id": "mage/dps::Arcane::Arcane::3",
@@ -2663,7 +2916,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1,
-   "prevDps": 875.7
+   "prevDps": 901.8
   },
   {
    "id": "mage/dps::Arcane::Arcane::5",
@@ -2685,7 +2938,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1,
-   "prevDps": 875.9
+   "prevDps": 901.6
   },
   {
    "id": "mage/dps::Arcane::Arcane::1",
@@ -2707,7 +2960,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 875.7
+   "prevDps": 901.5
   },
   {
    "id": "druid/balance::::Default::1",
