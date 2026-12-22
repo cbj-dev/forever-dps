@@ -77,7 +77,7 @@ local function Log(fmt, ...)
     db.log = db.log or {}
     local ok, line = pcall(string.format, fmt, ...)
     if not ok then line = tostring(fmt) end
-    local who = UnitName("player") or "?"
+    local who = select(3, ST.CharName())
     local inInst, kind = IsInInstance()
     local where = inInst and ((GetInstanceInfo()) or kind) or (GetRealZoneText and GetRealZoneText() or "밖")
     table.insert(db.log, ("%s %s Lv%d [%s] %s"):format(date("%m-%d %H:%M:%S"), who, UnitLevel("player") or 0, tostring(where), line))
@@ -455,6 +455,8 @@ local function StyleText(fs, size)
         fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\2002.TTF", size, flag)
     end
 end
+-- 같은 꼴을 쓰는 다른 창(전문기술 쿨 · 12-17)이 빌려 쓴다
+ST.TrackerLook = { Cfg = Cfg, RGB = RGB, Accent = Accent, ZoneRGB = ZoneRGB, StyleText = StyleText }
 
 -- 줄 하나 = 단추(마우스·누르기) + 왼쪽 글 + 오른쪽 글 + (묶음 머리면) -/+ 표시
 local function Line()
@@ -847,7 +849,8 @@ ST.OnReady("언더마인 주화", function()
     end
     f:SetScript("OnEvent", function(_, ev, a, b, c, d, e)
         if ev == "PLAYER_LOGIN" then
-            local key = (UnitName("player") or "?") .. "-" .. (GetRealmName() or "")
+            local key, old = ST.CharKey() -- 12-17 이름 + 성(전엔 성만 다른 캐릭터가 한 줄을 같이 씀 → 그 줄은 버림)
+            if old ~= key then db.chars[old] = nil end
             db.chars[key] = db.chars[key] or {}
             me = db.chars[key]
             if (me.v or 0) < 3 then me.days = {}; me.v = 3 end -- 줄 열쇠가 FDR 던전 열쇠로 바뀜(12-08) · 옛 시험 기록 비움

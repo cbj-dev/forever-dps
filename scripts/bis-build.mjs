@@ -158,6 +158,7 @@ const TEXT_ZONE = [ // 링크 없이 글자로만 쓴 던전 → [지역 영문,
   [/blackrock depths|\bbrd\b/i, 'Blackrock Depths', ''], [/stratholme live/i, 'Stratholme', '정문'], [/stratholme undead|stratholme ud/i, 'Stratholme', '후문'],
   [/dire maul west/i, 'Dire Maul', '서쪽'], [/dire maul east/i, 'Dire Maul', '동쪽'], [/dire maul north/i, 'Dire Maul', '북쪽'],
   [/scholomance/i, 'Scholomance', ''], [/stratholme/i, 'Stratholme', ''], [/dire maul/i, 'Dire Maul', ''], [/blackrock spire/i, 'Blackrock Spire', ''],
+  [/barrow deeps/i, 'The Barrow Deeps', ''], [/hyjal summit/i, 'Hyjal Summit', ''], // 포에버 공격대(12-22 레이드 포함)
   [/maraudon/i, 'Maraudon', ''], [/zul'farrak/i, "Zul'Farrak", ''], [/atal'hakkar|sunken temple/i, "The Temple of Atal'Hakkar", ''],
 ];
 const WING_WORD = [
@@ -172,6 +173,7 @@ const WING_WORD = [
 const TEXT_KO = [
   // 가이드 글에 섞인 영문 — 세력(띄어쓰기 없이 붙은 「ExaltedFrostwolf」 「VendorExalted」 꼴 먼저 떼기) · 지역 · 직업 · 자주 나오는 말
   [/(Exalted|Revered|Honored|Friendly)(?=[A-Z])/g, '$1 / '], [/([a-z])(Exalted|Revered|Honored|Friendly)\b/g, '$1 $2'],
+  [/(The )?Barrow Deeps/g, '지하심굴'], [/Hyjal Summit/g, '하이잘 정상'],
   [/Stormpike Guard/g, '스톰파이크 경비대'], [/Frostwolf Clan/g, '서리늑대 부족'], [/The League of Arathor|League of Arathor/g, '아라소르 연맹'], [/The Defilers/g, '포세이큰 파멸단'],
   [/Silverwing Sentinels/g, '은빛날개 파수대'], [/Warsong Outriders/g, '전쟁노래 정찰대'], [/Argent Dawn/g, '은빛 여명회'], [/Cenarion Circle/g, '세나리온 의회'], [/Timbermaw Hold/g, '나무구렁 요새'],
   [/Western Plaguelands/g, '서부 역병지대'], [/Eastern Plaguelands/g, '동부 역병지대'], [/Mount Hyjal/g, '하이잘 산'], [/\bHyjal\b/g, '하이잘'], [/\bAzshara\b/g, '아즈샤라'],
@@ -408,12 +410,16 @@ const guides = raw.guides.map((g) => {
   };
 });
 
-// ---------- 레이드템 빼기(12-11 「레이드템은 빼줘 안갈거임」) ----------
+// ---------- 레이드템 빼기(12-11 「레이드템은 빼줘 안갈거임」 → 12-22 「비스템 업데이트 레이드템 포함해서 한번 싹」 = 기본 꺼짐) ----------
+//   다시 빼려면 BIS_DROP_RAID=1 (매일 갱신은 기본 = 레이드 포함)
+const DROP_RAID = process.env.BIS_DROP_RAID === '1';
 // 레이드 = 와우헤드 지역 툴팁 「유형: 공격대」 + 한국어 툴팁에 유형이 안 붙는 옛 공격대(RAID_ZONE)
 //   세트 짝 줄(「Grovekeeper Cover + 타락한 감시관의 투구」 = 레이드 세트)과 이름 첫 낱말이 같은 줄(얻는 곳 「미상」인 같은 세트 조각)도 뺀다
 //   뺀 부위는 남은 줄 중 가장 좋은 등급을 BiS 로 올린다(레이드 빼고 본 순위) · 요약 장비칸도 다시 고른다
 const RAID_ZONE = new Set([2159, 2717, 2677, 1977, 3429, 3428, 3456, 19]);
 const isRaidZone = (z) => RAID_ZONE.has(+z) || names[`zone:${z}`]?.kind === 'raid';
+// 옛 공격대(한국어 툴팁에 「유형」 없음)도 화면 · 애드온에서 「공격대」로 보이게(12-22 레이드 포함)
+for (const z of RAID_ZONE) if (names[`zone:${z}`]) names[`zone:${z}`].kind = 'raid';
 const stem = (id) => (names[`item:${id}`]?.en || '').split(/\s+/)[0];
 const raidRow = (r) => r.src.some((x) => x.zone && isRaidZone(x.zone));
 // 얻는 곳 「미상」 + 한글 이름 없는 새 템 = 새 공격대(티어 1) 템으로 본다(12-11 「미상 템도 빼줘 티어 1이야」 · 와우헤드가 출처를 아직 못 채움) · 한글 이름 있는 옛 템(역병사냥개 다리보호구 등)은 남긴다
@@ -421,7 +427,7 @@ const unknownNew = (r) => r.src.length && r.src.every((x) => /^(미상|Unknown)$
 const raidStems = new Set();
 for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) && r.items.length > 1) { const st = stem(r.items[0].id); if (st) raidStems.add(st); }
 const raidIds = new Set();
-for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) || unknownNew(r) || raidStems.has(stem(r.items[0].id))) for (const it of r.items) raidIds.add(it.id);
+if (DROP_RAID) for (const g of guides) for (const b of g.builds) for (const cats of Object.values(b.slots)) for (const c of cats) for (const r of c.rows) if (raidRow(r) || unknownNew(r) || raidStems.has(stem(r.items[0].id))) for (const it of r.items) raidIds.add(it.id);
 const LABEL = ['BiS', 'Great', 'Good', 'Optional'];
 let raidDropped = 0;
 for (const g of guides) for (const b of g.builds) {
@@ -458,7 +464,7 @@ const used = {};
 const zonesUsed = {};
 const json = JSON.stringify(guides).replace(/"doll":\{[^}]*\}/g, (m) => m.replace(/(\d{3,})/g, '"id":$1'));
 for (const m of json.matchAll(/"id":(\d+)/g)) { const v = names[`item:${m[1]}`]; if (v) used[m[1]] = { n: nm({ type: "item", id: +m[1] }), en: v.en, q: v.q, icon: v.icon }; }
-for (const m of json.matchAll(/"zone":(\d+)/g)) { const v = names[`zone:${m[1]}`]; if (v) zonesUsed[m[1]] = { n: v.ko || v.en, kind: v.kind }; }
+for (const m of json.matchAll(/"zone":(\d+)/g)) { const v = names[`zone:${m[1]}`]; if (v) zonesUsed[m[1]] = { n: (v.ko && v.ko !== v.en && v.ko) || EXTRA[`zone:${m[1]}`] || v.ko || v.en, kind: v.kind }; }
 const bosses = {};
 for (const m of json.matchAll(/"boss":(\d+)/g)) { const v = names[`npc:${m[1]}`]; if (v) bosses[m[1]] = nm({ type: "npc", id: +m[1] }); }
 

@@ -15,6 +15,22 @@ ST.TAGS = {
 function ST.Say(tag, msg) print((ST.TAGS[tag] or "") .. msg) end
 
 function ST.Secret(v) return issecretvalue and issecretvalue(v) end
+
+-- 내 캐릭터 이름 · 저장 열쇠(12-17) — 포에버 이름 = 이름 + 성(Souledge Druid · Souledge Hunter)
+--   UnitName 둘째 값 = 성 · 앞 이름만 쓰면 성만 다른 캐릭터끼리 기록이 섞인다(전문기술 쿨에서 드러남)
+function ST.CharName()
+    local nm, sur = (UnitNameUnmodified or UnitName)("player")
+    if ST.Secret(nm) or type(nm) ~= "string" then nm = "?" end
+    if ST.Secret(sur) or type(sur) ~= "string" or sur == "" then sur = nil end
+    return nm, sur, sur and (nm .. " " .. sur) or nm
+end
+-- 열쇠 = 「이름-성」(성이 없으면 「이름-서버」) · 둘째 값 = 12-17 전 열쇠(「이름-서버」 · 성 있는 캐릭터는 다른 값)
+function ST.CharKey()
+    local nm, sur = ST.CharName()
+    local realm = GetRealmName and GetRealmName()
+    if ST.Secret(realm) or type(realm) ~= "string" then realm = "" end
+    return nm .. "-" .. (sur or realm), nm .. "-" .. realm
+end
 function ST.Plain(v, kind)
     if ST.Secret(v) then return nil end
     if type(v) == kind then return v end

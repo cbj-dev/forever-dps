@@ -33,7 +33,13 @@ local db, frame
 local function MyClass() local _, c = UnitClass("player"); return c end
 -- 이 캐릭터 직업의 특성인가(아니면 착용 비교·업그레이드 판정을 안 한다)
 local function OwnSpec(spec) return ST.BisData[spec].class == MyClass() end
-local function CharKey() return (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "?") end
+-- 12-17 이름 + 성(ST.CharKey) · 처음 한 번 = 옛 열쇠(앞 이름) 설정을 이어받는다
+local function CharKey()
+    local key, old = ST.CharKey()
+    local t = db and db.specOn
+    if t and old ~= key and t[key] == nil and type(t[old]) == "table" then t[key] = CopyTable(t[old]) end
+    return key
+end
 local curSpec -- 지금 특성(특성 점수가 가장 많은 쪽) · 특성을 바꾸면 다시 잼
 local function SpecOn(spec)
     local t = db and db.specOn and db.specOn[CharKey()]

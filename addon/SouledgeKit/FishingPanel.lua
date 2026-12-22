@@ -334,7 +334,8 @@ ST.OnReady("낚시 창", function()
     ev:RegisterEvent("PLAYER_REGEN_ENABLED")
     ev:SetScript("OnEvent", function(_, event, a)
         if event == "PLAYER_LOGIN" then
-            local key = (UnitName("player") or "?") .. "-" .. (GetRealmName() or "")
+            local key, old = ST.CharKey() -- 12-17 이름 + 성(전엔 성만 다른 캐릭터가 무기 기억을 같이 씀 → 그 줄은 버림)
+            if old ~= key then db.chars[old] = nil end
             db.chars[key] = db.chars[key] or {}
             me = db.chars[key]
             RememberWeapons()
