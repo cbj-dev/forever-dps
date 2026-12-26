@@ -1,5 +1,5 @@
 -- 비스 목록 데이터 — 자동 생성(scripts/bis-lua.mjs) · 손으로 고치지 말 것
---   원본 = 와우헤드 와우 포에버 BiS 가이드 28개(비스 사이트 bis.json · 긁은 때 2026-12-25 · 호드)
+--   원본 = 와우헤드 와우 포에버 BiS 가이드 28개(비스 사이트 bis.json · 긁은 때 2026-12-26 · 호드)
 --   { 순위(1 BiS · 2 · 3 · 4 기타), 꼬리표, 아이템 번호, 이름, 얻는 곳 }
 --   얻는 곳 = d 던전(장소, 구역, 네임드) · q 퀘스트(이름) · c 제작 · v 상인(이름, 주화, 장소) · r 평판(세력, 등급)
 --             p 전장·명예 · w 필드 드랍 · z 그 밖 · n 가이드에 없음
@@ -1242,9 +1242,9 @@ ST.BisData = {
     RING = {
       { 1, "", 278433, "Loop of Lingering Echoes", { "d", "지하심굴", nil, "Gharalis the Abyssal" } },
       { 1, "", 280212, "Band of Fallen Ambition", { "d", "하이잘 정상", nil, "Valdrus Blackthorne" } },
-      { 1, "적중", 278945, "The Uncertain Circle", { "z", "Del'lynar's Effects" } },
       { 1, "Pre-BiS", 19325, "돈 훌리오의 고리", { "r", "확고한 동맹 필요, 68", "서리늑대 부족 (알터랙 산맥)" } },
       { 1, "Pre-BiS", 272408, "자객의 인장", { "v", "픽스 시직스 (가시덤불 골짜기): 75" } },
+      { 2, "", 278945, "The Uncertain Circle", { "z", "Del'lynar's Effects" } },
       { 2, "", 278426, "Gloomrunner's Ring", { "d", "하이잘 정상", nil, "Old Gloomlurker" } },
       { 2, "Pre-BiS", 18500, "빛바랜 엘프 반지", { "d", "혈투의 전장", "북쪽", "고르독 공물 (혈투의 전장)" } },
       { 2, "Pre-BiS", 17713, "흑석 반지", { "d", "마라우돈", nil, "공주 테라드라스" } },
