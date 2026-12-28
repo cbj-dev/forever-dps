@@ -1301,3 +1301,77 @@ SlashCmdList.SOULEDGEBIS = function(msg)
     msg = ST.Trim and ST.Trim(msg or "") or (msg or "")
     if msg:match("^시험") then M.TestAlert() else M.Toggle() end
 end
+
+-- 장비 기록(12-28) — 심크(wowsims)로 무기 조합을 돌리려고 지금 장비 · 마부 · 특성 · 가방 속 무기를 남긴다
+--   남는 때 = 접속 종료 · /reload 직전(저장 파일은 그때만 쓰인다) · 읽기만 하고 화면은 없다
+local function GearSnapshot()
+    local db = _G.BisTrackerDB
+    if type(db) ~= "table" then return end
+    db.gear = db.gear or {}
+    local key = ST.CharKey()
+    local g = { t = time(), slots = {}, bags = {}, talents = {} }
+    local _, cls = UnitClass("player")
+    g.class, g.race, g.level = cls, select(2, UnitRace("player")), UnitLevel("player")
+    for slot = 1, 19 do
+        local link = GetInventoryItemLink("player", slot)
+        if type(link) == "string" and not ST.Secret(link) then g.slots[slot] = link:match("item:[%-%d:]+") end
+    end
+    local WEAPON = { INVTYPE_WEAPON = 1, INVTYPE_WEAPONMAINHAND = 1, INVTYPE_2HWEAPON = 1, INVTYPE_HOLDABLE = 1,
+        INVTYPE_WEAPONOFFHAND = 1, INVTYPE_SHIELD = 1, INVTYPE_RELIC = 1 }
+    pcall(function() if C_Container and C_Container.GetContainerNumSlots then
+        for bag = 0, 4 do
+            for s = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+                local link = C_Container.GetContainerItemLink(bag, s)
+                if type(link) == "string" and not ST.Secret(link) then
+                    local loc = select(9, (GetItemInfo or C_Item.GetItemInfo)(link))
+                    if loc and WEAPON[loc] then g.bags[#g.bags + 1] = link:match("item:[%-%d:]+") end
+                end
+            end
+        end
+    end end)
+    db.gear[key] = g
+    -- 특성 = 포에버는 C_Traits(옛 GetTalentInfo 없음) · 정의 번호 → 찍은 점수(wowsims 특성표의 definitionId 와 같은 번호)
+    local okT, errT = pcall(function()
+        local cfg = C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_ClassTalents.GetActiveConfigID()
+        if not cfg and C_SpecializationInfo and C_SpecializationInfo.GetCombatConfigIDForSpecGroup then
+            cfg = C_SpecializationInfo.GetCombatConfigIDForSpecGroup(C_SpecializationInfo.GetActiveSpecGroup and C_SpecializationInfo.GetActiveSpecGroup() or 1)
+        end
+        local info = cfg and C_Traits.GetConfigInfo(cfg)
+        for _, tree in ipairs(info and info.treeIDs or {}) do
+            for _, nodeID in ipairs(C_Traits.GetTreeNodes(tree)) do
+                local node = C_Traits.GetNodeInfo(cfg, nodeID)
+                local rank = node and (node.currentRank or node.ranksPurchased) or 0
+                if rank > 0 and node.activeEntry then
+                    local e = C_Traits.GetEntryInfo(cfg, node.activeEntry.entryID)
+                    if e and e.definitionID then g.talents[e.definitionID] = rank end
+                end
+            end
+        end
+    end)
+    if not okT then g.talentErr = tostring(errT) end
+end
+-- 접속 종료 때는 장비를 못 읽는 듯해(12-28 두 번 빈 기록) → 접속 5초 뒤 · 장비를 바꿀 때 기록하고 채팅에 한 줄
+local gearTimer
+local function GearRun(say)
+    local ok, err = pcall(GearSnapshot)
+    local db = _G.BisTrackerDB
+    if not ok then
+        if type(db) == "table" then db.gearErr = tostring(err) end
+        ST.Say("st", "|cffff5555장비 기록 오류|r " .. tostring(err))
+        return
+    end
+    local g = db and db.gear and db.gear[ST.CharKey()]
+    if say and g then
+        local n, pts = 0, 0 for _ in pairs(g.slots) do n = n + 1 end for _, v in pairs(g.talents) do pts = pts + v end
+        ST.Say("st", ("장비 기록 = 장비 %d칸 · 가방 무기 %d · 특성 %d점 (다음 /reload 때 저장)"):format(n, #g.bags, pts))
+    end
+end
+do
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+    f:SetScript("OnEvent", function(_, ev)
+        if gearTimer then gearTimer:Cancel() end
+        gearTimer = C_Timer.NewTimer(ev == "PLAYER_ENTERING_WORLD" and 5 or 2, function() gearTimer = nil; GearRun(ev == "PLAYER_ENTERING_WORLD") end)
+    end)
+end

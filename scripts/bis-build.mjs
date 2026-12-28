@@ -173,7 +173,10 @@ const WING_WORD = [
 const TEXT_KO = [
   // 가이드 글에 섞인 영문 — 세력(띄어쓰기 없이 붙은 「ExaltedFrostwolf」 「VendorExalted」 꼴 먼저 떼기) · 지역 · 직업 · 자주 나오는 말
   [/(Exalted|Revered|Honored|Friendly)(?=[A-Z])/g, '$1 / '], [/([a-z])(Exalted|Revered|Honored|Friendly)\b/g, '$1 $2'],
-  [/(The )?Barrow Deeps/g, '지하심굴'], [/Hyjal Summit/g, '하이잘 정상'],
+  [/Token: Corrupted Pauldrons of the Harbinger/g, ' 티어 징표: 타락한 선구자의 어깨갑옷'], [/Token: Corrupted Chestguard of the Harbinger/g, ' 티어 징표: 타락한 선구자의 가슴보호대'], [/Token: Corrupted Boots of the Harbinger/g, ' 티어 징표: 타락한 선구자의 장화'], [/Helm token/g, ' 투구 징표'], [/Head of Onyxia/g, '오닉시아의 머리'],
+  [/Upper (?=Blackrock Spire: |Blackrock Spire; |\{|\u0001)/g, '상층 '], [/Lower (?=\{|\u0001)/g, '하층 '], [/To be found/g, '미확인'], [/\bRaid Drop\b/g, '공격대 드랍'], [/Any Mini-Boss/g, '준우두머리 아무나'], [/Trash Mobs/g, '일반몹'], [/\bLegendary\b/g, '전설'], [/The Watchers/g, '감시자들'],
+  [/(The )?Barrows? Deeps?/g, '지하심굴'], [/Onyxia's Lair/g, '오닉시아의 둥지'], [/(Time-)?Lost Battalion/g, '잃어버린 시간의 대대'], [/Council of Thorns/g, '가시 의회'], [/Nythus the Dreambound/g, '꿈결속자 니투스'],
+  [/\bRavus\b/g, '라부스'], [/\bDarlissa\b/g, '달리사'], [/Del'lynar's Effects/g, '델리나르의 소지품'], [/Cache of the Warden/g, '감시관의 보관함'], [/Darkspear Islands/g, '검은창 군도'], [/\(Token\)/g, '(티어 징표)'], [/\bUnk?nown\b(?! Boss)|\bUnkown\b/g, '미상'], [/\bUnconfirmed\b/g, '미확인'], [/Hyjal Summit/g, '하이잘 정상'],
   [/Stormpike Guard/g, '스톰파이크 경비대'], [/Frostwolf Clan/g, '서리늑대 부족'], [/The League of Arathor|League of Arathor/g, '아라소르 연맹'], [/The Defilers/g, '포세이큰 파멸단'],
   [/Silverwing Sentinels/g, '은빛날개 파수대'], [/Warsong Outriders/g, '전쟁노래 정찰대'], [/Argent Dawn/g, '은빛 여명회'], [/Cenarion Circle/g, '세나리온 의회'], [/Timbermaw Hold/g, '나무구렁 요새'],
   [/Western Plaguelands/g, '서부 역병지대'], [/Eastern Plaguelands/g, '동부 역병지대'], [/Mount Hyjal/g, '하이잘 산'], [/\bHyjal\b/g, '하이잘'], [/\bAzshara\b/g, '아즈샤라'],
@@ -213,7 +216,10 @@ const FACTION_KO = { 529: '은빛 여명회', 576: '나무구렁 요새', 609: '
 const EXTRA = JSON.parse(fs.readFileSync(new URL('../bis-ko-extra.json', import.meta.url), 'utf8'));
 const koByEn = new Map();
 for (const [k, v] of Object.entries(names)) if (v.ko && v.en) koByEn.set(`${k.split(':')[0]}:${v.en.toLowerCase()}`, v.ko);
+// 게임 클라이언트 한글 이름(scripts/client-names.py) = 맨 먼저 · 와우헤드 한국어판은 새 레이드 템이 영어이고 옛 번역도 섞여 있다(「도시로 통하는 열쇠」 → 「왕국의 열쇠」)
+const CLIENT = JSON.parse(fs.readFileSync(new URL('../bis-client-names.json', import.meta.url), 'utf8'));
 const nm = (e) => {
+  if (CLIENT[`${e.type}:${e.id}`]) return CLIENT[`${e.type}:${e.id}`];
   if (e.type === 'faction' && FACTION_KO[e.id]) return FACTION_KO[e.id];
   const v = names[`${e.type}:${e.id}`];
   const en = (v && v.en) || e.name || '';
