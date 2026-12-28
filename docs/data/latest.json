@@ -1,7 +1,7 @@
 {
- "changedAt": "2026-12-27T01:13:07.848Z",
- "prevChangedAt": "2026-12-26T01:31:16.324Z",
- "cliVersion": "v1.0.154",
+ "changedAt": "2026-12-28T01:24:01.729Z",
+ "prevChangedAt": "2026-12-27T01:13:07.848Z",
+ "cliVersion": "v1.0.156",
  "iterations": 20000,
  "iterationsAoe": 10000,
  "targetSets": [
@@ -12,6 +12,7 @@
  ],
  "failed": [],
  "history": [
+  "2026-12-27T011307.json",
   "2026-12-26T013116.json",
   "2026-12-25T013944.json",
   "2026-12-24T014617.json",
@@ -160,12 +161,12 @@
    "presetLabel": "기본",
    "race": "Dwarf",
    "talents": "053303102-055030110051212151-01",
-   "dps": 2635.8,
-   "sd": 89.7,
-   "err": 1.8,
+   "dps": 2630.7,
+   "sd": 88.9,
+   "err": 1.7,
    "duration": 180,
    "targets": 10,
-   "ratio": 2.31,
+   "ratio": 2.32,
    "prevDps": 2635.8
   },
   {
@@ -254,7 +255,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.6,
-   "prevDps": 1906.2
+   "prevDps": 1964.9
   },
   {
    "id": "shaman/elemental::::Default::5",
@@ -298,7 +299,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.55,
-   "prevDps": 1847.6
+   "prevDps": 1906.2
   },
   {
    "id": "hunter/dps::::SV Melee::10",
@@ -342,7 +343,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.53,
-   "prevDps": 1821.4
+   "prevDps": 1870.8
   },
   {
    "id": "mage/dps::Frost::Frost Incin::5",
@@ -402,8 +403,8 @@
    "presetLabel": "기본",
    "race": "Dwarf",
    "talents": "053303102-055030110051212151-01",
-   "dps": 1826.2,
-   "sd": 72.9,
+   "dps": 1821.6,
+   "sd": 73.4,
    "err": 1.4,
    "duration": 180,
    "targets": 5,
@@ -430,7 +431,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.49,
-   "prevDps": 1769.1
+   "prevDps": 1816.8
   },
   {
    "id": "warlock/dps::::Demo (Fire Brand)::5",
@@ -518,7 +519,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.41,
-   "prevDps": 1678.3
+   "prevDps": 1733.6
   },
   {
    "id": "hunter/dps::::SV Weave::5",
@@ -562,7 +563,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.38,
-   "prevDps": 1634
+   "prevDps": 1680.5
   },
   {
    "id": "shaman/elemental::::Default::3",
@@ -606,7 +607,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.52,
-   "prevDps": 1621.4
+   "prevDps": 1639
   },
   {
    "id": "warrior/dps::Fury::Pre-BiS::10",
@@ -628,7 +629,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.57,
-   "prevDps": 1627.4
+   "prevDps": 1636.1
   },
   {
    "id": "hunter/dps::::SV::10",
@@ -694,7 +695,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.48,
-   "prevDps": 1568.8
+   "prevDps": 1588.3
   },
   {
    "id": "paladin/retribution::::Holy Shock::10",
@@ -738,7 +739,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.51,
-   "prevDps": 1567.9
+   "prevDps": 1575.4
   },
   {
    "id": "hunter/dps::::SV Weave::3",
@@ -820,9 +821,9 @@
    "presetLabel": "기본",
    "race": "Dwarf",
    "talents": "053303102-055030110051212151-01",
-   "dps": 1503.4,
-   "sd": 68.3,
-   "err": 1.3,
+   "dps": 1499.1,
+   "sd": 69.1,
+   "err": 1.4,
    "duration": 180,
    "targets": 3,
    "ratio": 1.32,
@@ -870,7 +871,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.36,
-   "prevDps": 1444.7
+   "prevDps": 1463.9
   },
   {
    "id": "hunter/dps::::MM::5",
@@ -914,7 +915,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.38,
-   "prevDps": 1428.4
+   "prevDps": 1440.9
   },
   {
    "id": "priest/dps::::Shadow::10",
@@ -1662,7 +1663,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1180.4
+   "prevDps": 1229.4
   },
   {
    "id": "rogue/dps::Combat Venom::Pre-raid::5",
@@ -1706,7 +1707,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1184.5
+   "prevDps": 1219.4
   },
   {
    "id": "rogue/dps::Combat Sinister Strike::Pre-raid::10",
@@ -2272,8 +2273,8 @@
    "presetLabel": "기본",
    "race": "Dwarf",
    "talents": "053303102-055030110051212151-01",
-   "dps": 1140.1,
-   "sd": 63.9,
+   "dps": 1136.2,
+   "sd": 63.8,
    "err": 0.9,
    "duration": 180,
    "targets": 1,
@@ -2784,7 +2785,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1060.8
+   "prevDps": 1076
   },
   {
    "id": "mage/dps::FFB::FFB::3",
@@ -2960,7 +2961,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1025.1
+   "prevDps": 1044.2
   },
   {
    "id": "mage/dps::Arcane::Arcane::10",

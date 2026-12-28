@@ -771,6 +771,7 @@
 "item:226829":{"ko":"검은장막의 모자","en":"Darkmantle Cap","q":4,"icon":"inv_helmet_41","fac":""},
 "item:226830":{"ko":"검은장막의 팔보호구","en":"Darkmantle Bracers","q":3,"icon":"inv_bracer_07","fac":""},
 "item:226831":{"ko":"검은장막의 발보호구","en":"Darkmantle Footpads","q":4,"icon":"inv_boots_08","fac":""},
+"item:226832":{"ko":"검은장막의 허리띠","en":"Darkmantle Belt","tried":2,"q":3,"icon":"inv_belt_03","fac":""},
 "item:226857":{"ko":"무용의 전투장화","en":"Battleboots of Heroism","q":4,"icon":"inv_boots_plate_03","fac":""},
 "item:226859":{"ko":"무용의 다리갑옷","en":"Legplates of Heroism","q":3,"icon":"inv_pants_04","fac":""},
 "item:226860":{"ko":"무용의 관","en":"Crown of Heroism","q":4,"icon":"inv_helmet_02","fac":""},
