@@ -1,15 +1,51 @@
 {
   "_": "특성 빌드 이름 한글 — 와우헤드 talent-builds 가이드의 탭·소제목(빌드 갈래) → 한글. 없는 이름은 영문 그대로 나오고 talent-build.mjs 가 「옮길 이름」으로 알려 준다. 나무 이름 = 사이트 BiS 전문화 이름과 같게.",
   "tree": {
-    "warrior": { "Arms": "무기", "Fury": "분노", "Protection": "방어" },
-    "rogue": { "Assassination": "암살", "Combat": "전투", "Subtlety": "잠행" },
-    "hunter": { "Beast Mastery": "야수", "Marksmanship": "사격", "Survival": "생존" },
-    "mage": { "Arcane": "비전", "Fire": "화염", "Frost": "냉기" },
-    "warlock": { "Affliction": "고통", "Demonology": "악마", "Destruction": "파괴" },
-    "priest": { "Discipline": "수양", "Holy": "신성", "Shadow": "암흑" },
-    "druid": { "Balance": "조화", "Feral Combat": "야성", "Restoration": "회복" },
-    "paladin": { "Holy": "신성", "Protection": "방어", "Retribution": "징벌" },
-    "shaman": { "Elemental": "정기", "Enhancement": "고양", "Restoration": "회복" }
+    "warrior": {
+      "Arms": "무기",
+      "Fury": "분노",
+      "Protection": "방어"
+    },
+    "rogue": {
+      "Assassination": "암살",
+      "Combat": "전투",
+      "Subtlety": "잠행"
+    },
+    "hunter": {
+      "Beast Mastery": "야수",
+      "Marksmanship": "사격",
+      "Survival": "생존"
+    },
+    "mage": {
+      "Arcane": "비전",
+      "Fire": "화염",
+      "Frost": "냉기"
+    },
+    "warlock": {
+      "Affliction": "고통",
+      "Demonology": "악마",
+      "Destruction": "파괴"
+    },
+    "priest": {
+      "Discipline": "수양",
+      "Holy": "신성",
+      "Shadow": "암흑"
+    },
+    "druid": {
+      "Balance": "조화",
+      "Feral Combat": "야성",
+      "Restoration": "회복"
+    },
+    "paladin": {
+      "Holy": "신성",
+      "Protection": "방어",
+      "Retribution": "징벌"
+    },
+    "shaman": {
+      "Elemental": "정기",
+      "Enhancement": "고양",
+      "Restoration": "회복"
+    }
   },
   "variant": {
     "STANDARD BUILD": "기본",
@@ -47,7 +83,7 @@
     "Demonic Pact/Shadowburn": "악마의 계약 · 어둠의 연소",
     "Tri-spec": "세 갈래",
     "Tri-Spec": "세 갈래",
-    "Wrack": "Wrack",
+    "Wrack": "괴멸",
     "SM Ruin": "암흑 숙련 · 파멸",
     "SM/SL": "암흑 숙련 · 영혼의 고리",
     "Hybrid (Recommended)": "섞기(추천)",
@@ -71,6 +107,11 @@
     "Mana Tide Totem": "마나 해일 토템",
     "Shamanistic Focus": "주술의 집중",
     "Traditional Elemental": "정기 기본",
-    "Ele/Resto Hybrid": "정기·회복 섞기"
+    "Ele/Resto Hybrid": "정기·회복 섞기",
+    "Standard Deep Fire": "화염구 화염(표준)",
+    "Scorch Deep Fire": "불태우기 화염",
+    "Progression": "새 우두머리용",
+    "General Raid Build": "일반 공격대",
+    "Throughput Raid Build": "치유량 위주"
   }
 }
