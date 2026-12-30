@@ -1,7 +1,7 @@
 {
- "changedAt": "2026-12-29T04:05:26.328Z",
- "prevChangedAt": "2026-12-28T01:24:01.729Z",
- "cliVersion": "v1.0.163",
+ "changedAt": "2026-12-30T02:13:35.827Z",
+ "prevChangedAt": "2026-12-29T04:05:26.328Z",
+ "cliVersion": "v1.0.167",
  "iterations": 20000,
  "iterationsAoe": 10000,
  "targetSets": [
@@ -12,6 +12,7 @@
  ],
  "failed": [],
  "history": [
+  "2026-12-29T040526.json",
   "2026-12-28T012401.json",
   "2026-12-27T011307.json",
   "2026-12-26T013116.json",
@@ -256,7 +257,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.6,
-   "prevDps": 1964.9
+   "prevDps": 1960.5
   },
   {
    "id": "shaman/elemental::::Default::5",
@@ -300,7 +301,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.55,
-   "prevDps": 1906.2
+   "prevDps": 1902.4
   },
   {
    "id": "hunter/dps::::SV Melee::10",
@@ -366,7 +367,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.53,
-   "prevDps": 1870.8
+   "prevDps": 1861.2
   },
   {
    "id": "mage/dps::Frost::Frost Med::5",
@@ -454,7 +455,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.49,
-   "prevDps": 1816.8
+   "prevDps": 1805.4
   },
   {
    "id": "warlock/dps::::Destro::5",
@@ -520,7 +521,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.41,
-   "prevDps": 1733.6
+   "prevDps": 1729
   },
   {
    "id": "hunter/dps::::SV Weave::5",
@@ -564,7 +565,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.38,
-   "prevDps": 1680.5
+   "prevDps": 1669.3
   },
   {
    "id": "shaman/elemental::::Default::3",
@@ -608,7 +609,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.52,
-   "prevDps": 1639
+   "prevDps": 1632.1
   },
   {
    "id": "warrior/dps::Fury::Pre-BiS::10",
@@ -630,7 +631,7 @@
    "duration": 180,
    "targets": 10,
    "ratio": 1.57,
-   "prevDps": 1636.1
+   "prevDps": 1630.9
   },
   {
    "id": "hunter/dps::::SV::10",
@@ -696,7 +697,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.47,
-   "prevDps": 1588.3
+   "prevDps": 1579.9
   },
   {
    "id": "paladin/retribution::::Holy Shock::10",
@@ -740,7 +741,7 @@
    "duration": 180,
    "targets": 5,
    "ratio": 1.51,
-   "prevDps": 1575.4
+   "prevDps": 1572.3
   },
   {
    "id": "hunter/dps::::SV Weave::3",
@@ -872,7 +873,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.36,
-   "prevDps": 1463.9
+   "prevDps": 1456.3
   },
   {
    "id": "hunter/dps::::MM::5",
@@ -960,7 +961,7 @@
    "duration": 180,
    "targets": 3,
    "ratio": 1.38,
-   "prevDps": 1440.9
+   "prevDps": 1436.3
   },
   {
    "id": "paladin/retribution::::Holy Shock::5",
@@ -1161,6 +1162,28 @@
    "prevDps": 1345.1
   },
   {
+   "id": "rogue/dps::Subtlety Death Mark::BiS::10",
+   "page": "rogue/dps",
+   "cls": "Rogue",
+   "clsKo": "도적",
+   "pageNote": "",
+   "tree": "subtlety",
+   "treeKo": "잠행",
+   "points": "13/7/31",
+   "group": "Subtlety Death Mark",
+   "preset": "BiS",
+   "presetLabel": "Subtlety Death Mark · BiS",
+   "race": "Human",
+   "talents": "005320012-320002-025210231321101151",
+   "dps": 1341.4,
+   "sd": 38.5,
+   "err": 0.8,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.02,
+   "prevDps": 1336
+  },
+  {
    "id": "rogue/dps::Combat Sinister Strike::BiS::3",
    "page": "rogue/dps",
    "cls": "Rogue",
@@ -1183,28 +1206,6 @@
    "prevDps": 1337.9
   },
   {
-   "id": "rogue/dps::Subtlety Death Mark::BiS::10",
-   "page": "rogue/dps",
-   "cls": "Rogue",
-   "clsKo": "도적",
-   "pageNote": "",
-   "tree": "subtlety",
-   "treeKo": "잠행",
-   "points": "13/7/31",
-   "group": "Subtlety Death Mark",
-   "preset": "BiS",
-   "presetLabel": "Subtlety Death Mark · BiS",
-   "race": "Human",
-   "talents": "005320012-320002-025210231321101151",
-   "dps": 1336,
-   "sd": 38,
-   "err": 0.7,
-   "duration": 180,
-   "targets": 10,
-   "ratio": 1.02,
-   "prevDps": 1336
-  },
-  {
    "id": "rogue/dps::Subtlety Death Mark::BiS::5",
    "page": "rogue/dps",
    "cls": "Rogue",
@@ -1218,9 +1219,9 @@
    "presetLabel": "Subtlety Death Mark · BiS",
    "race": "Human",
    "talents": "005320012-320002-025210231321101151",
-   "dps": 1319.2,
-   "sd": 37.8,
-   "err": 0.7,
+   "dps": 1324.7,
+   "sd": 38.3,
+   "err": 0.8,
    "duration": 180,
    "targets": 5,
    "ratio": 1.01,
@@ -1240,8 +1241,8 @@
    "presetLabel": "Subtlety Death Mark · BiS",
    "race": "Human",
    "talents": "005320012-320002-025210231321101151",
-   "dps": 1312.8,
-   "sd": 37.3,
+   "dps": 1318.2,
+   "sd": 37.9,
    "err": 0.7,
    "duration": 180,
    "targets": 3,
@@ -1262,8 +1263,8 @@
    "presetLabel": "Subtlety Death Mark · BiS",
    "race": "Human",
    "talents": "005320012-320002-025210231321101151",
-   "dps": 1306.7,
-   "sd": 37.5,
+   "dps": 1312.2,
+   "sd": 38,
    "err": 0.5,
    "duration": 180,
    "targets": 1,
@@ -1664,7 +1665,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1229.4
+   "prevDps": 1226.1
   },
   {
    "id": "rogue/dps::Combat Venom::Pre-raid::5",
@@ -1818,7 +1819,29 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1219.4
+   "prevDps": 1213.2
+  },
+  {
+   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::10",
+   "page": "rogue/dps",
+   "cls": "Rogue",
+   "clsKo": "도적",
+   "pageNote": "",
+   "tree": "subtlety",
+   "treeKo": "잠행",
+   "points": "13/7/31",
+   "group": "Subtlety Death Mark",
+   "preset": "Pre-raid",
+   "presetLabel": "Subtlety Death Mark · Pre-raid",
+   "race": "Human",
+   "talents": "005320012-320002-025210231321101151",
+   "dps": 1212.9,
+   "sd": 40.1,
+   "err": 0.8,
+   "duration": 180,
+   "targets": 10,
+   "ratio": 1.02,
+   "prevDps": 1208.6
   },
   {
    "id": "mage/dps::Fire::Fire::10",
@@ -1841,28 +1864,6 @@
    "targets": 10,
    "ratio": 1.09,
    "prevDps": 1209.9
-  },
-  {
-   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::10",
-   "page": "rogue/dps",
-   "cls": "Rogue",
-   "clsKo": "도적",
-   "pageNote": "",
-   "tree": "subtlety",
-   "treeKo": "잠행",
-   "points": "13/7/31",
-   "group": "Subtlety Death Mark",
-   "preset": "Pre-raid",
-   "presetLabel": "Subtlety Death Mark · Pre-raid",
-   "race": "Human",
-   "talents": "005320012-320002-025210231321101151",
-   "dps": 1208.6,
-   "sd": 39.5,
-   "err": 0.8,
-   "duration": 180,
-   "targets": 10,
-   "ratio": 1.02,
-   "prevDps": 1208.6
   },
   {
    "id": "mage/dps::Frost::Frost Med::3",
@@ -1909,6 +1910,28 @@
    "prevDps": 1200.4
   },
   {
+   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::5",
+   "page": "rogue/dps",
+   "cls": "Rogue",
+   "clsKo": "도적",
+   "pageNote": "",
+   "tree": "subtlety",
+   "treeKo": "잠행",
+   "points": "13/7/31",
+   "group": "Subtlety Death Mark",
+   "preset": "Pre-raid",
+   "presetLabel": "Subtlety Death Mark · Pre-raid",
+   "race": "Human",
+   "talents": "005320012-320002-025210231321101151",
+   "dps": 1196.7,
+   "sd": 39.4,
+   "err": 0.8,
+   "duration": 180,
+   "targets": 5,
+   "ratio": 1.01,
+   "prevDps": 1192.4
+  },
+  {
    "id": "rogue/dps::Mutilate::BiS::5",
    "page": "rogue/dps",
    "cls": "Rogue",
@@ -1953,7 +1976,7 @@
    "prevDps": 1192.9
   },
   {
-   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::5",
+   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::3",
    "page": "rogue/dps",
    "cls": "Rogue",
    "clsKo": "도적",
@@ -1966,13 +1989,13 @@
    "presetLabel": "Subtlety Death Mark · Pre-raid",
    "race": "Human",
    "talents": "005320012-320002-025210231321101151",
-   "dps": 1192.4,
-   "sd": 38.8,
+   "dps": 1189.8,
+   "sd": 39.6,
    "err": 0.8,
    "duration": 180,
-   "targets": 5,
+   "targets": 3,
    "ratio": 1.01,
-   "prevDps": 1192.4
+   "prevDps": 1185.5
   },
   {
    "id": "mage/dps::Arcane::Arcane Fire::10",
@@ -1997,28 +2020,6 @@
    "prevDps": 1188.9
   },
   {
-   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::3",
-   "page": "rogue/dps",
-   "cls": "Rogue",
-   "clsKo": "도적",
-   "pageNote": "",
-   "tree": "subtlety",
-   "treeKo": "잠행",
-   "points": "13/7/31",
-   "group": "Subtlety Death Mark",
-   "preset": "Pre-raid",
-   "presetLabel": "Subtlety Death Mark · Pre-raid",
-   "race": "Human",
-   "talents": "005320012-320002-025210231321101151",
-   "dps": 1185.5,
-   "sd": 39,
-   "err": 0.8,
-   "duration": 180,
-   "targets": 3,
-   "ratio": 1.01,
-   "prevDps": 1185.5
-  },
-  {
    "id": "rogue/dps::Mutilate::BiS::3",
    "page": "rogue/dps",
    "cls": "Rogue",
@@ -2041,6 +2042,28 @@
    "prevDps": 1185.4
   },
   {
+   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::1",
+   "page": "rogue/dps",
+   "cls": "Rogue",
+   "clsKo": "도적",
+   "pageNote": "",
+   "tree": "subtlety",
+   "treeKo": "잠행",
+   "points": "13/7/31",
+   "group": "Subtlety Death Mark",
+   "preset": "Pre-raid",
+   "presetLabel": "Subtlety Death Mark · Pre-raid",
+   "race": "Human",
+   "talents": "005320012-320002-025210231321101151",
+   "dps": 1183.6,
+   "sd": 39.2,
+   "err": 0.5,
+   "duration": 180,
+   "targets": 1,
+   "ratio": null,
+   "prevDps": 1179.3
+  },
+  {
    "id": "rogue/dps::Combat Venom::BiS::1",
    "page": "rogue/dps",
    "cls": "Rogue",
@@ -2061,28 +2084,6 @@
    "targets": 1,
    "ratio": null,
    "prevDps": 1183.4
-  },
-  {
-   "id": "rogue/dps::Subtlety Death Mark::Pre-raid::1",
-   "page": "rogue/dps",
-   "cls": "Rogue",
-   "clsKo": "도적",
-   "pageNote": "",
-   "tree": "subtlety",
-   "treeKo": "잠행",
-   "points": "13/7/31",
-   "group": "Subtlety Death Mark",
-   "preset": "Pre-raid",
-   "presetLabel": "Subtlety Death Mark · Pre-raid",
-   "race": "Human",
-   "talents": "005320012-320002-025210231321101151",
-   "dps": 1179.3,
-   "sd": 38.6,
-   "err": 0.5,
-   "duration": 180,
-   "targets": 1,
-   "ratio": null,
-   "prevDps": 1179.3
   },
   {
    "id": "rogue/dps::Mutilate::BiS::1",
@@ -2120,7 +2121,7 @@
    "presetLabel": "Aff (Wrack)",
    "race": "Orc",
    "talents": "25500020135201351-0050203001-05",
-   "dps": 1170.7,
+   "dps": 1170.6,
    "sd": 41.7,
    "err": 0.8,
    "duration": 180,
@@ -2786,7 +2787,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1076
+   "prevDps": 1071.9
   },
   {
    "id": "mage/dps::FFB::FFB::3",
@@ -2962,7 +2963,7 @@
    "duration": 180,
    "targets": 1,
    "ratio": null,
-   "prevDps": 1044.2
+   "prevDps": 1042
   },
   {
    "id": "mage/dps::Arcane::Arcane::10",
