@@ -369,7 +369,7 @@
       <p><b>등급</b> — <span class="tier t1" style="width:auto;padding:1px 6px">BiS</span> <span class="tier t2" style="width:auto;padding:1px 6px">좋음</span> <span class="tier t3" style="width:auto;padding:1px 6px">괜찮음</span> <span class="tier t4" style="width:auto;padding:1px 6px">대안</span> 네 단계. 「이론상」 같은 덧말은 옆에 작게.</p>
     </div>
     <div>
-      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 티어 = 직업 세트(티어 0) 부위별 얻는 곳. 로테이션(맨 위 띠) = 가이드의 스킬 순서를 한국어로 옮겨 정리한 것(지금은 성기사 방어). 특성(맨 위 띠) = 가이드의 특성 빌드 카드(범용성 높은 순 · 맨 앞 = 추천), 다른 카드를 고르면 추천과 다른 칸이 노란 점선, 아이콘에 마우스 = 한글 설명. 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
+      <p><b>보는 법</b> — 장비칸 = 부위마다 BiS, 칸을 누르면 그 부위 전체 순위 · 파밍 표 = 같은 장비를 얻는 곳별로 묶은 것, 얻은 칸을 체크하면 남은 것만 진하게(이 브라우저에 저장). 티어 = 직업 세트(티어 0) 부위별 얻는 곳. 로테이션(맨 위 띠) = 가이드의 스킬 순서를 한국어로 옮겨 정리한 것(원문 날짜는 화면에 · 자동 갱신 아님). 특성(맨 위 띠) = 가이드의 특성 빌드 카드(범용성 높은 순 · 맨 앞 = 추천), 다른 카드를 고르면 추천과 다른 칸이 노란 점선, 아이콘에 마우스 = 한글 설명. 아이템에 마우스(휴대폰은 누르기) = 어디서 · 능력치 · 몇 순위.</p>
       <p><b>이름</b> — 와우헤드 한국어(포에버 → 클래식 → 불타는 성전). 공식 한글이 없는 포에버 신규 아이템은 영문 · 퀘스트 6개는 옮긴 이름. <b>호드 기준</b> — 얼라 전용(얼라 평판 · 얼라 PvP 세트 · 얼라 퀘스트 보상)은 빼고 호드 짝으로 보여 줌. <b>갱신</b> = 하루 1번 아침 6시쯤, 가이드가 바뀐 때만.</p>
     </div>
   </section>
@@ -793,16 +793,20 @@ function renderTalent() {
 }
 
 // ---------- 로테이션 ----------
-// 글 속 {주문번호} = 아이콘 + 한글 이름(마우스 · 누름 = 한글 설명)
+// 글 속 {주문번호} · {i아이템번호} = 아이콘 + 한글 이름(마우스 · 누름 = 한글 설명)
 function loadRot() {
   if (ROT) return Promise.resolve(ROT);
-  return fetch('data/rotation.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ spells: {}, specs: {} })).then((t) => (ROT = t));
+  return fetch('data/rotation.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ spells: {}, specs: {} })).then((t) => {
+    for (const [k, v] of Object.entries(t.spells)) if (k[0] === 'i' && !D.items[k.slice(1)]) D.items[k.slice(1)] = { n: v[0], q: 1, icon: v[1] };
+    return (ROT = t);
+  });
 }
 const spName = (id) => (ROT && ROT.spells[id] && ROT.spells[id][0]) || (TAL && TAL.names[id]) || '';
-const spAttr = (id) => `data-tip="0" data-sp="${id}" data-ic="${esc(ROT.spells[id][1])}"`;
+const spAttr = (id) => id[0] === 'i' ? `data-tip="${id.slice(1)}"` : `data-tip="0" data-sp="${id}" data-ic="${esc(ROT.spells[id][1])}"`;
 const spChip = (id) => `<span class="sp" ${spAttr(id)}><i style="background-image:url(${ICON(ROT.spells[id][1], 'medium')})"></i>${esc(ROT.spells[id][0])}</span>`;
 const spIcon = (id) => `<span class="spi" ${spAttr(id)} style="background-image:url(${ICON(ROT.spells[id][1], 'large')})"></span>`;
-const rtx = (s) => esc(s).replace(/\{(\d+)\}/g, (m, id) => (ROT.spells[id] ? spChip(id) : m));
+const rtx = (s) => esc(s).replace(/\{(i?\d+)\}/g, (m, id) => (ROT.spells[id] ? spChip(id) : m));
+const ntx = (s) => esc(s).replace(/\{(i?\d+)\}/g, (m, id) => esc(spName(id) || m)); // 짧은 메모 = 이름만
 function renderRotation() {
   if (!ROT) { $('view').innerHTML = '<div class="empty-msg">로테이션 불러오는 중…</div>'; loadRot().then(() => { if (S.view === 'rotation') render(); }); return; }
   const r = ROT.specs[S.g.id];
@@ -811,15 +815,15 @@ function renderRotation() {
     $('view').innerHTML = `<div class="empty-msg">이 전문화의 로테이션은 아직 정리하지 않았습니다.<div class="rt-have">${have.map((g) => `<button type="button" data-g="${esc(g.id)}">${esc(guideName(g))} 보기</button>`).join('')}</div></div>`;
     return;
   }
-  const step = ([id, note], pre) => `<li class="${pre ? 'pre' : ''}">${spIcon(id)}<b>${esc(spName(id))}</b><small>${esc(note)}</small></li>`;
+  const step = ([id, note], pre) => `<li class="${pre ? 'pre' : ''}">${spIcon(id)}<b>${esc(spName(id))}</b><small>${ntx(note)}</small></li>`;
   $('view').innerHTML = `<div class="tb-top"><b>${esc(guideName(S.g))} 스킬 로테이션</b><span>와우헤드 가이드(${esc(r.author)}) ${esc(r.updated)} 판을 한국어로 옮겨 정리 · 스킬에 마우스를 올리면 설명</span></div>
   <div class="rt">
-    <section class="rt-b">${r.intro.map((p) => `<p>${rtx(p)}</p>`).join('')}<h3>전투 전 준비</h3><ul>${r.before.map((p) => `<li>${rtx(p)}</li>`).join('')}</ul></section>
-    <section class="rt-b"><h3>전투 시작 순서</h3><p class="rt-s">${rtx(r.openNote)}</p>${r.open.map((o) => `<h4>${esc(o.name)}</h4><ol class="rt-o">${o.pre.map((x) => step(x, true)).join('')}${o.steps.map((x) => step(x, false)).join('')}</ol>`).join('')}<p class="rt-s"><i class="rt-pre"></i>점선 = 전투 시작 전에 미리 사용</p></section>
-    <div class="rt-2">${r.prio.map((p) => `<section class="rt-b"><h3>${esc(p.name)} 우선순위</h3><ol class="rt-p">${p.rows.map(([id, n]) => `<li>${spIcon(id)}<div><b>${esc(spName(id))}</b>${n ? `<small>${esc(n)}</small>` : ''}</div></li>`).join('')}</ol>${p.tip ? `<p class="rt-tip">${rtx(p.tip)}</p>` : ''}</section>`).join('')}</div>
-    <p class="rt-s rt-n">${rtx(r.prioNote)}</p>
-    <section class="rt-b"><h3>주요 대기시간 기술</h3><div class="rt-c">${r.cds.map(([id, k, t]) => `<div>${spIcon(id)}<div><b>${esc(spName(id))}</b><small>${esc(k)}</small><p>${rtx(t)}</p></div></div>`).join('')}</div></section>
-    <section class="rt-b"><h3>공격대 도움 · 생존</h3><ul>${r.util.map((p) => `<li>${rtx(p)}</li>`).join('')}</ul></section>
+    <section class="rt-b">${r.intro.map((p) => `<p>${rtx(p)}</p>`).join('')}${r.before.length ? `<h3>전투 전 준비</h3><ul>${r.before.map((p) => `<li>${rtx(p)}</li>`).join('')}</ul>` : ''}</section>
+    ${!r.open.length ? '' : `<section class="rt-b"><h3>전투 시작 순서</h3>${r.openNote ? `<p class="rt-s">${rtx(r.openNote)}</p>` : ''}${r.open.map((o) => `<h4>${esc(o.name)}</h4><ol class="rt-o">${o.pre.map((x) => step(x, true)).join('')}${o.steps.map((x) => step(x, false)).join('')}</ol>`).join('')}${r.open.some((o) => o.pre.length) ? '<p class="rt-s"><i class="rt-pre"></i>점선 = 전투 시작 전에 미리 사용</p>' : ''}</section>`}
+    <div class="rt-2">${r.prio.map((p) => `<section class="rt-b"><h3>${esc(p.name)}</h3><ol class="rt-p">${p.rows.map(([id, n]) => `<li>${spIcon(id)}<div><b>${esc(spName(id))}</b>${n ? `<small>${ntx(n)}</small>` : ''}</div></li>`).join('')}</ol>${p.tip ? `<p class="rt-tip">${rtx(p.tip)}</p>` : ''}</section>`).join('')}</div>
+    ${r.prioNote ? `<p class="rt-s rt-n">${rtx(r.prioNote)}</p>` : ''}
+    ${!r.cds.length ? '' : `<section class="rt-b"><h3>주요 기술 쓰는 때</h3><div class="rt-c">${r.cds.map(([id, k, t]) => `<div>${spIcon(id)}<div><b>${esc(spName(id))}</b><small>${ntx(k)}</small><p>${rtx(t)}</p></div></div>`).join('')}</div></section>`}
+    ${!r.util.length ? '' : `<section class="rt-b"><h3>운용 요령</h3><ul>${r.util.map((p) => `<li>${rtx(p)}</li>`).join('')}</ul></section>`}
   </div>`;
 }
 
