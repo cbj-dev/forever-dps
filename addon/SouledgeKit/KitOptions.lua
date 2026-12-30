@@ -1,5 +1,5 @@
 -- Souledge 길드 팩 설정 창: ESC > 설정 > 애드온 > Souledge 길드 팩 (또는 /sk)
---   기능 파일(Core · MeterReset · Fishing · CoinTracker) = Souledge Tools 와 같은 파일 · 이 창만 길드 팩 전용
+--   기능 파일(Core · MeterReset · Fishing · CoinTracker · LFGFilter …) = Souledge Tools 와 같은 파일 · 이 창만 길드 팩 전용
 local _, ST = ...
 
 local panel = CreateFrame("Frame")
@@ -18,6 +18,10 @@ local function Open()
 end
 SLASH_SOULEDGEKIT1 = "/sk"
 SlashCmdList.SOULEDGEKIT = Open
+-- 파찾 창(길드 팩엔 미니맵 단추가 없어 명령으로 연다 · 12-30)
+SLASH_SOULEDGEKITLFG1 = "/파찾"
+SLASH_SOULEDGEKITLFG2 = "/sklfg"
+SlashCmdList.SOULEDGEKITLFG = function() if ST.LFG then ST.LFG.Toggle() end end
 
 local refreshers = {}
 local function OnRefresh(fn) refreshers[#refreshers + 1] = fn end
@@ -94,12 +98,12 @@ local function Build()
     scroll:SetPoint("BOTTOMRIGHT", -32, 12)
     if scroll.ScrollBar then ST.SkinIt("ScrollBar", scroll.ScrollBar) end
     local c = CreateFrame("Frame", nil, scroll)
-    c:SetSize(W, 1000)
+    c:SetSize(W, 1100)
     scroll:SetScrollChild(c)
 
     local title = Font(c, "GameFontHighlightHuge", "Souledge 길드 팩")
     title:SetPoint("TOPLEFT", 4, -2)
-    local sub = Font(c, "GameFontDisableSmall", "비스 트래커 · 미터기 초기화 · 언더마인 주화 · 낚시 도우미 · 세트 색 점  —  /sk 로도 열립니다 · 기능마다 켜고 끌 수 있음")
+    local sub = Font(c, "GameFontDisableSmall", "비스 트래커 · 미터기 초기화 · 언더마인 주화 · 낚시 도우미 · 파찾 · 세트 색 점  —  /sk 로도 열립니다 · 기능마다 켜고 끌 수 있음")
     sub:SetPoint("TOPLEFT", 4, -28)
     local y = -60
 
@@ -158,6 +162,12 @@ local function Build()
     keyNote:SetPoint("TOPLEFT", 4, y)
     y = y - 40
 
+    y = Header(c, y, "파티 찾기 모아보기", "파티찾기 채널 글 중 고른 던전 글만 따로 창에 · 탱·딜·힐 말 색 강조 · 모집 글·선입 목록 복사 · 열기 = /파찾 · 채널에 저절로 글을 올리지는 않음")
+    Check(c, 4, y, "켜기", function() return LFGFilterDB.on end, function(v) LFGFilterDB.on = v end)
+    Check(c, 150, y, "최소화 아이콘 쓰기", function() return not LFGFilterDB.noIcon end, function(v) if ST.LFG then ST.LFG.SetIcon(v) end end)
+    Btn(c, 400, y, 120, "창 열기", function() if ST.LFG then ST.LFG.Toggle() end end)
+    y = y - 50
+
     -- 장비 세트 색 점(12-12)
     y = Header(c, y, "장비 세트 색 점", "장비 관리자 세트에 든 아이템 = 가방·캐릭터 창 아이콘 오른쪽 위에 세트마다 색 점 · 툴팁 끝에 「장비 세트: …」 · 세트 이름 조드 보라 · 회드 녹색 · 야드 앰버 · 그 밖 = 하늘·분홍·흰색 차례")
     Check(c, 4, y, "켜기", function() return EquipIconDB.dots ~= false end,
@@ -165,7 +175,7 @@ local function Build()
 end
 
 panel:SetScript("OnShow", function()
-    if not (MeterResetDB and CoinTrackerDB and FishingHelperDB and BisTrackerDB and EquipIconDB) then return end
+    if not (MeterResetDB and CoinTrackerDB and FishingHelperDB and BisTrackerDB and EquipIconDB and LFGFilterDB) then return end
     Build()
     for _, fn in ipairs(refreshers) do pcall(fn) end
 end)
